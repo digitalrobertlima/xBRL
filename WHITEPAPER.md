@@ -214,7 +214,10 @@ Dois trabalhos ligados, sem contrato novo:
 - **B** (entrega → entregador, vaga aberta): o entregador recebe com o código C2 dado pelo cliente na porta.
 C1, endereço da loja e destino vão cifrados ao entregador.
 
-### 12.3 Corrida (modelo da 99)
+### 12.3 Corrida (desativada em 02/12/2026)
+A corrida saiu da carteira por decisão do dono: sem como conferir a CNH do motorista, o risco jurídico é alto. O código
+fica só para concluir corridas que já estavam em andamento; nenhum pedido novo aparece. O desenho abaixo fica registrado.
+
 - Categorias Moto/Pop/Plus, Expresso, preço sugerido por tarifas editáveis (base + km + minuto), distância
   pela rua (OSRM, com estimativa em linha reta se o serviço cair).
 - Em público: só bairros, um ponto de embarque arredondado (~1 km), km, tempo e categoria.
@@ -292,7 +295,8 @@ A fonte oficial é `wallet/src/deployments/137.json`, gerado só pelo script de 
 
 ## 18. Roteiro
 
-- **Agora (beta):** primeiros anúncios e lojas em BH, corridas e entregas reais com valores pequenos.
+- **Agora (beta):** primeiros anúncios e lojas em BH, serviços e entregas reais com valores pequenos; o dono é o primeiro caixa Pix ⇄ BRLS.
+- **Redesenho da experiência (dez/2026):** Caixa Forte como casa dos apps, "colocar dinheiro com Pix" num toque, chave das 12 palavras ensinada, contatos só no aparelho (sem nome público global), apps futuros com página "em breve" aberta a quem programa.
 - **Antes de divulgação ampla:** auditoria externa, recompensa por falhas, parecer jurídico, termos de uso.
 - **Depois:** posições do cofre como NFT (num contrato **novo**, sem poder extra aos atuais), mais lastros só em
   nova implantação, melhorias de avisos e de liquidez.

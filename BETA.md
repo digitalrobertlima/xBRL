@@ -10,17 +10,20 @@ Documento vivo: o que já está pronto, o que falta antes de divulgar em grande 
 | Carteira (PWA) e BRLS dentro do APK da Caixa Forte (Tor) | ✅ |
 | Vitrine (anúncios, lojas, sacola, comida com entregador) | ✅ |
 | Pix ⇄ BRLS de pessoa para pessoa | ✅ |
-| Corrida no modelo da 99 (categorias, tarifas, contraproposta, acompanhamento, cancelamento) | ✅ |
-| Corrida/pedidos nunca se perdem + tela acesa | ✅ |
+| Corrida | ❌ Desativada (02/12/2026): sem conferência de CNH, risco jurídico alto |
+| Pedidos nunca se perdem + tela acesa | ✅ |
+| Endereço e contato vão sozinhos (cifrados) para quem aceitou | ✅ |
+| Nota das avaliações visível (média, quantas, nível) | ✅ |
+| Retirada no balcão sem taxa de entrega | ✅ |
 | Avisos com o app em segundo plano (navegador e APK com plantão) | ✅ |
 | White papers (`WHITEPAPER.md` aqui e na Caixa Forte) | ✅ |
 | **Auditoria externa dos contratos** | ⏳ Falta — obrigatória antes de divulgação ampla |
-| **Parecer jurídico** (regras do Banco Central de ativos virtuais, Pix P2P, corrida, CDC) | ⏳ Falta |
+| **Parecer jurídico** (regras do Banco Central de ativos virtuais, Pix P2P, CDC) | ⏳ Falta |
 | **Termos de uso e política de privacidade** (revisados por advogado) | ⏳ Falta |
 | Programa de recompensa por falhas | ⏳ Depois da auditoria |
 | Liquidez inicial (caixas Pix ⇄ BRLS e pools BRLS/POL, BRLS/USDT) | ⏳ Montar durante o beta |
 | Suporte (canal de atendimento + perguntas frequentes) | ⏳ |
-| Vídeos curtos de cada fluxo (anunciar, comprar, pedir corrida, dirigir, caixa Pix) | ⏳ |
+| Vídeos curtos de cada fluxo (anunciar, comprar, contratar, caixa Pix) | ⏳ |
 
 ## 2. Beta fechado (30 a 60 dias, BH)
 

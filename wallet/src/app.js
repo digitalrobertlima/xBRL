@@ -666,7 +666,7 @@ async function atualizarVivos() {
   S.trabalhosVivos = trabalhosVivos(meus);
 }
 setInterval(() => {
-  if (S.carteira && !document.hidden) corridaViva().then(async (v) => { if (!v) await atualizarVivos().catch(() => {}); desenharFaixaViva(v); }).catch(() => {});
+  if (S.carteira && !document.hidden) corridaViva().then(async (v) => { if (!v) await atualizarVivos().catch(() => {}); desenharFaixaViva(v); entregarPendentes().catch(() => {}); }).catch(() => {});
 }, 30_000);
 
 // ---------- Avisos de verdade (com o app em segundo plano) e plantão ----------
@@ -907,7 +907,7 @@ TELAS.VAGAS_PUBLICAS = async () => {
     const t = $("#sinc-txt");
     if (t) t.textContent = `Lendo a blockchain… bloco ${bloco.toLocaleString("pt-BR")} de ${atual.toLocaleString("pt-BR")}`;
   });
-  const { vagas } = await S.escrow.listar(E.ZeroAddress);
+  const vagas = (await S.escrow.listar(E.ZeroAddress)).vagas.filter((t) => !lerCorrida(t.descricao));
   tela(`
     <h1>👀 Vagas abertas</h1>
     <p class="mudo">Trabalhos com o pagamento já travado no contrato: quem fizer, recebe. Para aceitar uma vaga, crie sua carteira (é grátis e leva 1 minuto).</p>
@@ -1152,7 +1152,6 @@ TELAS.INICIO = async () => {
       <button class="atalho" data-ir="RESERVA"><span>🪙</span>Comprar</button>
       <button class="atalho" data-acao="modo-resgatar"><span>💵</span>Resgatar</button>
       <button class="atalho" data-ir="VITRINE"><span>🛍️</span>Vitrine</button>
-      <button class="atalho" data-ir="CORRIDA"><span>🚗</span>Corrida</button>
       <button class="atalho" data-ir="TRABALHOS"><span>🤝</span>Trabalhos</button>
       <button class="atalho" data-ir="TANQUE"><span>⛽</span>Tanque</button>
       <button class="atalho" data-ir="EXTRATO"><span>🧾</span>Extrato</button>
@@ -1521,6 +1520,14 @@ async function procurarRisco() {
 
 // ---------- Trabalhos ----------
 /** Mostra os números que sustentam o nível (contas falsas não conseguem forjar tempo nem pessoas distintas). */
+/** Nota de verdade (média das avaliações) + nível. Antes só aparecia o nível desenhado como estrelas,
+ *  e a pessoa nunca via as notas que recebeu. */
+function notaRep(r) {
+  if (!r) return "";
+  const n = Number(r.avaliacoes);
+  const nota = n ? `<b class="nota">★ ${r.media.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</b> <small class="mudo">(${n} ${n === 1 ? "avaliação" : "avaliações"})</small>` : `<small class="mudo">sem avaliação ainda</small>`;
+  return `${nota} <small class="nivel">${esc(r.nomeNivel)}</small>`;
+}
 function resumoReputacao(rep) {
   const prox = REGRAS_NIVEL[rep.nivel + 1];
   return `<p class="mudo">${Number(rep.concluidos)} trabalhos · ${Number(rep.contrapartes)} ${Number(rep.contrapartes) === 1 ? "pessoa diferente" : "pessoas diferentes"} · ${fmt(rep.volume, 18, 0)} BRLS movimentados ·
@@ -1594,7 +1601,9 @@ TELAS.TRABALHOS = async () => {
     const t = $("#sinc-txt");
     if (t) t.textContent = `Lendo a blockchain… bloco ${bloco.toLocaleString("pt-BR")} de ${atual.toLocaleString("pt-BR")}`;
   });
-  const [{ meus, vagas, arbitragens, arquivados }, rep] = await Promise.all([S.escrow.listar(S.endereco), S.escrow.reputacao(S.endereco)]);
+  const [{ meus, vagas: todasVagas, arbitragens, arquivados }, rep] = await Promise.all([S.escrow.listar(S.endereco), S.escrow.reputacao(S.endereco)]);
+  // Corrida saiu da carteira (decisão do dono, 02/12/2026): pedidos de corrida não aparecem mais como vaga
+  const vagas = todasVagas.filter((t) => !lerCorrida(t.descricao));
   const lista = { meus, vagas, arbitragens }[aba] || meus;
   S.trabalhosVivos = trabalhosVivos(meus);
   const card = (t) => {
@@ -1606,7 +1615,7 @@ TELAS.TRABALHOS = async () => {
   };
   tela(`
     <h1>Trabalhos</h1>
-    <div class="cartao"><div class="linha"><span>Sua reputação</span><span>${estrelasNivel(rep.nivel)} <b>${esc(rep.nomeNivel)}</b></span></div>
+    <div class="cartao"><div class="linha"><span>Sua reputação</span><span>${notaRep(rep)}</span></div>
       ${resumoReputacao(rep)}</div>
     <button class="btn prim" data-ir="TRABALHO_NOVO">+ Contratar alguém</button>
     <button class="btn sec" data-acao="oferecer-servico">🧰 Oferecer um serviço</button>
@@ -1780,7 +1789,7 @@ TELAS.ANUNCIO = async () => {
       <div class="linha"><span>Onde</span><span>${esc(a.bairro || "—")}</span></div>
       ${a.cat !== "pix" && a.cat !== "servicos" ? `<div class="linha"><span>Entrega</span><span>${esc(ENTREGAS[a.entrega])}</span></div>` : ""}
       ${a.servico ? `<div class="linha"><span>Serviço</span><span>${a.servico === "presencial" ? "No local" : "À distância"}</span></div>` : ""}
-      <div class="linha"><span>Anunciante</span><span>${esc(curto(a.de))} ${rep ? `${estrelasNivel(rep.nivel)} <small class="mudo">${Number(rep.contrapartes)} ${Number(rep.contrapartes) === 1 ? "pessoa" : "pessoas"} · ${rep.idadeDias} dias</small>` : ""}</span></div>
+      <div class="linha"><span>Anunciante</span><span>${esc(curto(a.de))} ${rep ? `${notaRep(rep)} <small class="mudo">${Number(rep.contrapartes)} ${Number(rep.contrapartes) === 1 ? "pessoa" : "pessoas"} · ${rep.idadeDias} dias</small>` : ""}</span></div>
     </div>
     <div id="an-acao"></div>
     ${meu ? `<h2>Seu anúncio</h2>
@@ -2084,7 +2093,7 @@ TELAS.LOJA = async () => {
   tela(`
     <div id="lj-fotos" class="fotos"></div>
     <h1>🏪 ${esc(l.nome)}</h1>
-    <p class="mudo">${esc(l.bairro)}${l.horario ? ` · ${esc(l.horario)}` : ""} · ${rep ? `${estrelasNivel(rep.nivel)} ${esc(rep.nomeNivel)}` : ""}</p>
+    <p class="mudo">${esc(l.bairro)}${l.horario ? ` · ${esc(l.horario)}` : ""} · ${notaRep(rep)}</p>
     ${l.status !== "ativo" ? `<div class="aviso">A loja está fechada agora.</div>` : ""}
     ${l.desc ? `<p style="white-space:pre-line">${esc(l.desc)}</p>` : ""}
     <div class="cartao"><div class="linha"><span>Entrega</span><b>${l.entrega === "entregador" ? "Entregador da rede" : l.entrega === "combinar" ? "Retirar ou combinar" : "O vendedor entrega"}${l.entrega === "combinar" ? "" : ` · ${Number(l.taxa) > 0 ? esc(reaisTxt(l.taxa)) : "grátis"}`}</b></div></div>
@@ -2161,15 +2170,19 @@ TELAS.SACOLA = async () => {
   await vit().sincronizar().catch(() => {});
   const l = s.loja ? lojaDe(s.loja) : null;
   if (!s.itens.length || !l) return tela(`<h1>🛍️ Sacola</h1><p class="mudo">Sua sacola está vazia.</p><button class="btn sec" data-ir="VITRINE">Ver a vitrine</button>`);
-  const taxa = l.entrega === "combinar" ? 0 : Number(l.taxa || 0);
+  // A loja que entrega também aceita retirada no balcão: quem retira não paga taxa de entrega
+  const podeRetirar = l.entrega !== "combinar";
+  const retirar = podeRetirar && S.sacolaModo === "retirar";
+  const taxa = l.entrega === "combinar" || retirar ? 0 : Number(l.taxa || 0);
   const subtotal = Number(totalSacola(s));
   tela(`
     <h1>🛍️ Sacola · ${esc(l.nome)}</h1>
     <div class="cartao">${s.itens.map((i, n) => `<div class="linha"><span>${i.qtd}× ${esc(i.titulo)}${textoEscolhas(i) || i.opcao ? ` <small class="mudo">(${esc(textoEscolhas(i) || i.opcao)})</small>` : ""}${i.obs ? ` <small class="mudo">· ${esc(i.obs)}</small>` : ""}</span><span>${esc(reaisTxt((precoItem(i) * i.qtd).toFixed(2)))} <button class="mini-x" data-acao="sac-tirar" data-n="${n}" aria-label="Tirar">✕</button></span></div>`).join("")}
-      <div class="linha"><span>Entrega (${l.entrega === "entregador" ? "entregador da rede" : l.entrega === "combinar" ? "retirar ou combinar" : "o vendedor entrega"})</span><span>${l.entrega === "combinar" ? "—" : taxa > 0 ? esc(reaisTxt(taxa.toFixed(2))) : "grátis"}</span></div>
+      ${retirar ? `<div class="linha"><span>Retirar no balcão</span><span>sem taxa</span></div>` : `<div class="linha"><span>Entrega (${l.entrega === "entregador" ? "entregador da rede" : l.entrega === "combinar" ? "retirar ou combinar" : "o vendedor entrega"})</span><span>${l.entrega === "combinar" ? "—" : taxa > 0 ? esc(reaisTxt(taxa.toFixed(2))) : "grátis"}</span></div>`}
       <div class="linha"><b>Total</b><b>${esc(reaisTxt((subtotal + taxa).toFixed(2)))}</b></div></div>
-    ${l.entrega === "combinar" ? `<p class="mudo">📦 Retirada ou entrega combinada com o vendedor pela conversa cifrada, depois que ele aceitar o pedido.</p>` : botaoPonto("📍 Onde entregar", S.sacolaPonto, "sac-mapa")}
-    ${l.entrega === "entregador" ? `<label for="sac-veiculo">Entregador de</label><select id="sac-veiculo"><option value="">Qualquer veículo</option><option value="🚲 bicicleta">Bicicleta</option><option value="🏍️ moto">Moto</option><option value="🚗 carro">Carro</option></select>` : ""}
+    ${podeRetirar ? `<div class="seg" role="group" aria-label="Como você quer receber"><button data-acao="sac-modo-entregar" aria-pressed="${!retirar}">🛵 Receber em casa</button><button data-acao="sac-modo-retirar" aria-pressed="${retirar}">🏪 Retirar no balcão</button></div>` : ""}
+    ${l.entrega === "combinar" ? `<p class="mudo">📦 Retirada ou entrega combinada com o vendedor pela conversa cifrada, depois que ele aceitar o pedido.</p>` : retirar ? `<p class="mudo">🏪 Você retira na loja${l.bairro ? ` (${esc(l.bairro)})` : ""}. Mostre o código de retirada no balcão: só com ele a loja recebe.</p>` : botaoPonto("📍 Onde entregar", S.sacolaPonto, "sac-mapa")}
+    ${l.entrega === "entregador" && !retirar ? `<label for="sac-veiculo">Entregador de</label><select id="sac-veiculo"><option value="">Qualquer veículo</option><option value="🚲 bicicleta">Bicicleta</option><option value="🏍️ moto">Moto</option><option value="🚗 carro">Carro</option></select>` : ""}
     ${botaoSegurar("travar o pagamento e pedir", "sac-pedir")}
     <p class="mudo">🔒 O dinheiro fica travado no contrato. ${l.entrega === "entregador" ? "A loja recebe quando o entregador retira o pedido; o entregador recebe quando você der o código na porta." : "A loja recebe quando você der o código na porta, com a comida na mão."}</p>
     <button class="btn perigo" data-acao="sac-limpar">🗑️ Limpar sacola</button>`);
@@ -2179,23 +2192,25 @@ async function fazerPedidoComida() {
   const s = lerSacola();
   const l = lojaDe(s.loja);
   if (!l || l.status !== "ativo") throw new Error("A loja está fechada agora");
-  const combinar = l.entrega === "combinar";
-  const pt = S.sacolaPonto;
+  const retirar = l.entrega !== "combinar" && S.sacolaModo === "retirar";
+  const combinar = l.entrega === "combinar" || retirar;
+  const pt = retirar ? null : S.sacolaPonto;
   if (!pt && !combinar) throw new Error("Marque no mapa onde entregar");
   const subtotal = lerValor(totalSacola(s));
   const taxa = combinar ? 0n : lerValor(l.taxa || "0");
-  const comEntregador = l.entrega === "entregador";
+  const comEntregador = l.entrega === "entregador" && !retirar;
   const kitLoja = E.parseEther("0.3");
   const kitEntregador = comEntregador ? E.parseEther("0.3") : 0n;
   const total = subtotal + taxa;
   await conferirSaldos(total, kitLoja + kitEntregador);
   const resumo = s.itens.map((i) => `${i.qtd}× ${i.titulo}${textoEscolhas(i) || i.opcao ? ` (${textoEscolhas(i) || i.opcao})` : ""}${i.obs ? ` [${i.obs}]` : ""}`).join(", ");
-  const destino = pt ? textoDoPonto(pt) : "a combinar pela conversa";
+  const destino = retirar ? "retirada no balcão" : pt ? textoDoPonto(pt) : "a combinar pela conversa";
   if (!comEntregador) {
-    const { p, codigo } = prepararTrabalho({ modalidade: 1, trabalhador: E.getAddress(l.de), valor: total, horas: 6, descricao: `🍔 Pedido ${l.nome}: ${resumo}`, privado: `🛍️ ${resumo}\n🏁 ${combinar ? "Retirada/entrega: a combinar" : `Entregar em: ${destino}`}` });
+    const { p, codigo } = prepararTrabalho({ modalidade: 1, trabalhador: E.getAddress(l.de), valor: total, horas: 6, descricao: `🍔 Pedido ${l.nome}${retirar ? " · retirada no balcão" : ""}: ${resumo}`, privado: `🛍️ ${resumo}\n🏁 ${retirar ? "🏪 RETIRADA NO BALCÃO: o cliente vem buscar e mostra o código" : combinar ? "Retirada/entrega: a combinar" : `Entregar em: ${destino}`}` });
     await executar("Fazer pedido", [passoAprovar(S.imp.xBRL, S.imp.EscrowTrabalho, total, "Autorizar BRLS"), { rotulo: "Travar pagamento", fn: (o) => c("EscrowTrabalho", true).criarTrabalho(p, { ...o, value: kitLoja }) }]);
     gravarSacola({ loja: null, itens: [] });
-    modal(`<h2>✅ Pedido feito</h2><p>${combinar ? "O vendedor vê o pedido e aceita. Depois, combinem a retirada ou a entrega pela 💬 conversa do pedido." : "A loja vê o pedido e aceita. Depois, envie o endereço na tela do pedido (vai cifrado)."}</p><p><b>🔑 Código de entrega</b> — dê ao entregador <b>só com a comida na mão</b>:</p>${qrSvg(codigo)}<div class="codigo">${esc(codigo)}</div><button class="btn prim" data-acao="fechar-modal">Entendi</button>`);
+    S.sacolaModo = null;
+    modal(`<h2>✅ Pedido feito</h2><p>${retirar ? "A loja vê o pedido e aceita. Quando estiver pronto, vá buscar e mostre o código de retirada no balcão." : combinar ? "O vendedor vê o pedido e aceita. Depois, combinem a retirada ou a entrega pela 💬 conversa do pedido." : "A loja vê o pedido e aceita. Depois, envie o endereço na tela do pedido (vai cifrado)."}</p><p><b>🔑 Código de entrega</b> — dê ao entregador <b>só com a comida na mão</b>:</p>${qrSvg(codigo)}<div class="codigo">${esc(codigo)}</div><button class="btn prim" data-acao="fechar-modal">Entendi</button>`);
     return ir("TRABALHOS", { aba: "meus" });
   }
   // Dois trabalhos: A (produto → loja, código de retirada C1) e B (entrega → entregador, código de entrega C2)
@@ -2475,7 +2490,7 @@ TELAS.MOTORISTA = async () => {
   tela(`
     <h1>🚗 Motorista</h1>
     ${perfil ? `<div class="cartao"><div class="linha"><span>${linhaMotorista(S.endereco)}</span><button class="btn sec mini" data-ir="MEU_CARRO">Editar</button></div>
-      <div class="linha"><span>Sua reputação</span><span>${estrelasNivel(rep.nivel)} <b>${esc(rep.nomeNivel)}</b></span></div></div>`
+      <div class="linha"><span>Sua reputação</span><span>${notaRep(rep)}</span></div></div>`
       : `<div class="aviso">🚘 <b>Cadastre seu veículo</b> (modelo, cor e placa). Os passageiros conferem antes de aprovar e antes de entrar.</div><button class="btn prim" data-ir="MEU_CARRO">🚘 Cadastrar meu veículo</button>`}
     <button class="btn ${m.online ? "perigo" : "prim"}" data-acao="mot-online">${m.online ? "🔴 Ficar offline" : "🟢 Ficar online"}</button>
     <details class="cartao"><summary><b>Filtros</b> <small class="mudo">${esc(f.veiculo === "todos" ? "todas as categorias" : VEICULOS[f.veiculo].nome)} · até ${f.raio ? f.raio + " km" : "qualquer distância"} · mínimo R$ ${brNum(f.minKm)}/km</small></summary>
@@ -2638,7 +2653,7 @@ async function mostrarContrapropostas(box, abertas) {
   if (itens.length) await vit()?.sincronizar().catch(() => {}); // carro e placa de quem propôs
   const reps = await Promise.all(itens.map((x) => S.escrow.reputacao(x.motorista).catch(() => null)));
   const html = itens.map((x, i) => `<div class="cartao correio destaque"><h2 style="margin-top:0">💬 Contraproposta: R$ ${brNum(E.formatUnits(x.valor, 18))}</h2>
-      <p>${linhaMotorista(x.motorista)} ${reps[i] ? estrelasNivel(reps[i].nivel) : ""}</p>
+      <p>${linhaMotorista(x.motorista)} ${notaRep(reps[i])}</p>
       <p class="mudo">Você ofereceu R$ ${fmt(x.t.valor)}. Aceitando, o pedido antigo é cancelado (o dinheiro volta) e um novo, de R$ ${brNum(E.formatUnits(x.valor, 18))}, vai direto para este motorista.</p>
       ${botaoSegurar("aceitar a contraproposta", `contra:${x.k}`)}<button class="btn sec" data-acao="contra-recusar" data-k="${esc(x.k)}">Recusar</button></div>`).join("");
   if (box.dataset.html !== html) {
@@ -3020,6 +3035,7 @@ TELAS.TRABALHO = async () => {
     <div class="ok passo-corrida">${esc(passoCorrida(t, souCliente).texto)}</div>${blocoCorrida(t, souCliente)}` : `<h1>${iconeDesc(resumo?.descricao, m).map((x, i) => (i ? esc(x) : x)).join(" ")}</h1>
     <p class="mudo">#${esc(t.id)} · ${esc(m.nome)} · <span class="selo">${esc(t.estadoNome)}</span></p>`}
     ${barraFases(fasesTrabalho(t, souCliente, { comChegada: resumo?.comChegada }))}
+    ${acoes.includes("avaliar") ? `<div class="cartao avaliar"><h2 style="margin-top:0">⭐ Como foi com ${souCliente ? `quem fez o trabalho` : `quem contratou`}?</h2><p class="mudo">Sua nota aparece no perfil da pessoa e ajuda os próximos a escolher bem. Leva 5 segundos.</p><div class="estrelas" role="group" aria-label="Estrelas">${[1, 2, 3, 4, 5].map((n) => `<button data-estrela="${n}" aria-label="${n} estrelas">★</button>`).join("")}</div>${botaoSegurar("enviar avaliação", "tr-avaliar")}</div>` : ""}
     ${detalhesDesc(resumo?.descricao) ? `<div class="cartao detalhes"><h2 style="margin-top:0">📝 Detalhes</h2><p>${comLinks(esc(detalhesDesc(resumo?.descricao)))}</p></div>` : ""}
     ${!ativo ? `<div class="ok">📁 <b>Arquivado.</b> ${t.estado === 5 ? "Cancelado: o valor travado voltou para a carteira de quem contratou." : "Concluído: o pagamento já foi feito."} Os códigos deste trabalho não valem mais.</div>` : ""}
     <div class="cartao">
@@ -3027,8 +3043,8 @@ TELAS.TRABALHO = async () => {
       <div class="linha"><span>Já pago</span><b>${fmt(t.pago)} BRLS</b></div>
       ${t.etapas > 1 ? `<div class="linha"><span>Etapas pagas</span><b>${t.etapasPagas} de ${t.etapas}</b></div>` : ""}
       <div class="linha"><span>Prazo</span><b>${new Date(t.prazo * 1000).toLocaleString("pt-BR")}</b></div>
-      <div class="linha"><span>${NOME.cliente}</span><span>${esc(curto(t.cliente))} ${estrelasNivel(rc.nivel)} <small class="mudo">${Number(rc.contrapartes)} ${Number(rc.contrapartes) === 1 ? "pessoa" : "pessoas"} · ${rc.idadeDias} dias</small></span></div>
-      <div class="linha"><span>${t.pendenteAprovacao ? NOME.candidato : NOME.trab}</span><span>${t.trabalhador === E.ZeroAddress ? (cor ? "procurando motorista" : "vaga aberta") : `${esc(curto(t.trabalhador))} ${estrelasNivel(rt.nivel)} ${rt ? `<small class="mudo">${Number(rt.contrapartes)} ${Number(rt.contrapartes) === 1 ? "pessoa" : "pessoas"} · ${rt.idadeDias} dias</small>` : ""}`}</span></div>
+      <div class="linha"><span>${NOME.cliente}</span><span>${esc(curto(t.cliente))} ${notaRep(rc)} <small class="mudo">${Number(rc.contrapartes)} ${Number(rc.contrapartes) === 1 ? "pessoa" : "pessoas"} · ${rc.idadeDias} dias</small></span></div>
+      <div class="linha"><span>${t.pendenteAprovacao ? NOME.candidato : NOME.trab}</span><span>${t.trabalhador === E.ZeroAddress ? (cor ? "procurando motorista" : "vaga aberta") : `${esc(curto(t.trabalhador))} ${notaRep(rt)} ${rt ? `<small class="mudo">${Number(rt.contrapartes)} ${Number(rt.contrapartes) === 1 ? "pessoa" : "pessoas"} · ${rt.idadeDias} dias</small>` : ""}`}</span></div>
       ${t.pendenteAprovacao ? `<div class="linha"><span>Situação</span><b>aguardando o cliente aprovar</b></div>` : ""}
       ${t.modalidade === 0 ? `<div class="linha"><span>${cor ? "Embarque" : "Chegada"}</span>${t.chegou ? `<span class="selo verde">${cor ? "passageiro embarcou" : "confirmada com código"}</span>` : "<b>aguardando</b>"}</div>` : ""}
       ${t.estado === 2 ? `<div class="linha"><span>Pagamento automático em</span><b>${new Date((t.entregueEm + ESCROW.prazoRevisaoDias * 86400) * 1000).toLocaleString("pt-BR")}</b></div>` : ""}
@@ -3044,7 +3060,7 @@ TELAS.TRABALHO = async () => {
     <div id="correio"></div>
     ${!souCliente && t.trabalhador.toLowerCase() === S.endereco.toLowerCase() && t.estado === 1 ? `<div id="rota"></div>` : ""}
     ${S.imp.Encaminhador && !souCliente ? "" : S.imp.Encaminhador ? `<button class="btn sec" data-acao="semgas-ler">📷 Ler pedido sem gás da outra pessoa</button>` : ""}
-    ${pedirEndereco ? `<div class="aviso">📍 <b>Falta um passo:</b> ${pixT ? "envie sua chave Pix para quem aceitou." : "envie o endereço completo para quem aceitou, senão a pessoa não sabe aonde ir."}<br><small style="white-space:pre-line">${esc(enderecoGuardado)}</small></div>${botoesGps(enderecoGuardado, rotulosPontos(enderecoGuardado))}<button class="btn prim" data-acao="enviar-endereco">${pixT ? "🔑 Enviar sua chave Pix (cifrada)" : "📍 Enviar endereço (cifrado)"}</button>` : ""}
+    ${pedirEndereco ? (lerFicha(t.id).endEnviadoEm ? `<div class="aviso ok">${pixT ? "🔑 Sua chave Pix já foi, cifrada, para quem aceitou." : "📍 Seu endereço já foi, cifrado, para quem aceitou."}<br><small style="white-space:pre-line">${esc(enderecoGuardado)}</small></div><button class="btn sec" data-acao="enviar-endereco">Guardar também na conversa (fica para sempre)</button>` : `<div class="aviso">⏳ ${pixT ? "Enviando sua chave Pix, cifrada, para quem aceitou…" : "Enviando seu endereço, cifrado, para quem aceitou…"}<br><small style="white-space:pre-line">${esc(enderecoGuardado)}</small></div><button class="btn sec" data-acao="enviar-endereco">${pixT ? "🔑 Enviar pela conversa cifrada" : "📍 Enviar pela conversa cifrada"}</button>`) : ""}
     ${ativo && souCliente && enderecoGuardado && enderecoEnviado ? `<p class="mudo" style="white-space:pre-line">📍 Endereço enviado pela conversa:
 ${esc(enderecoGuardado)}</p>${botoesGps(enderecoGuardado, rotulosPontos(enderecoGuardado))}` : ""}
     ${souParte && t.trabalhador !== z ? `<div id="aviso-chat"></div>` : ""}
@@ -3061,7 +3077,6 @@ ${esc(enderecoGuardado)}</p>${botoesGps(enderecoGuardado, rotulosPontos(endereco
     ${acoes.includes("arbitrar") ? `<h2>⚖️ Sua proposta como árbitro</h2><label for="tr-arbitrar">Quanto do restante vai ao trabalhador? <b id="tr-arbitrar-v">50%</b></label><input type="range" id="tr-arbitrar" min="0" max="100" value="50">${botaoSegurar("enviar proposta de árbitro", "tr-arbitrar")}<p class="mudo">Se o outro árbitro propuser o mesmo número, a divisão acontece na hora.</p>` : ""}
     ${acoes.includes("desempatar") ? `<h2>⚖️ Desempate do criador</h2><label for="tr-desempate">Ao trabalhador: <b id="tr-desempate-v">${Math.round((lim[0] + lim[1]) / 200)}%</b> (entre ${lim[0] / 100}% e ${lim[1] / 100}%)</label><input type="range" id="tr-desempate" min="${Math.ceil(lim[0] / 100)}" max="${Math.floor(lim[1] / 100)}" value="${Math.round((lim[0] + lim[1]) / 200)}">${botaoSegurar("desempatar", "tr-desempatar")}` : ""}
     ${acoes.includes("proporAcordo") ? `<label for="tr-acordo">Proposta: quanto do restante vai ao trabalhador? <b id="tr-acordo-v">50%</b></label><input type="range" id="tr-acordo" min="0" max="100" value="50">${botaoSegurar("propor acordo", "tr-acordo")}` : ""}
-    ${acoes.includes("avaliar") ? `<h2>Avalie a outra parte</h2><div class="estrelas" role="group" aria-label="Estrelas">${[1, 2, 3, 4, 5].map((n) => `<button data-estrela="${n}" aria-label="${n} estrelas">★</button>`).join("")}</div>${botaoSegurar("enviar avaliação", "tr-avaliar")}` : ""}
     ${acoes.filter((a) => ROTULOS[a]).map((a) => (["abrirDisputa", "desistir", "cancelar", "recusarCandidato"].includes(a) ? `<button class="btn perigo segurar" data-confirmar="tr-${a}"><i>👉 Deslize para ${esc(ROTULOS[a])}</i></button>` : botaoSegurar(ROTULOS[a], `tr-${a}`))).join("")}
     ${acoes.length === 0 ? `<p class="mudo">Nenhuma ação disponível para você agora.</p>` : ""}
     <button class="btn sec" data-ir="TRABALHOS">Voltar</button>`);
@@ -3069,12 +3084,15 @@ ${esc(enderecoGuardado)}</p>${botoesGps(enderecoGuardado, rotulosPontos(endereco
   // Ao vivo: pedidos sem gás da outra parte e mudanças do trabalho (sem redesenhar o que a pessoa digita)
   const foto = fotoTrabalho(t);
   const vivo = async () => {
-    const agora = await S.escrow.detalhe(id).catch(() => null);
+    await S.escrow.sincronizar().catch(() => {});
+    const agora = await detalheCompleto(id);
     if (!agora || S.tela !== "TRABALHO" || String(S.params.id) !== String(id)) return;
     const digitando = document.activeElement?.matches?.("input,textarea,select");
     if (fotoTrabalho(agora) !== foto && !digitando) return render();
     await mostrarCorreio($("#correio"), [agora], cor);
     carregarAvisoChat(agora);
+    if (agora.cliente.toLowerCase() === S.endereco.toLowerCase()) entregarPendentes(agora.id).catch(() => {});
+    else if ($("#rota") && !$("#rota .cartao")) carregarRota(agora);
     if (cor) corridaViva().catch(() => {}); // mantém lembrada (para voltar depois de fechar o app)
     if (cor && agora.estado === 1) await mostrarCancelamento(agora, souCliente);
     if (cor && agora.estado === 1) {
@@ -3176,18 +3194,52 @@ function outraParte(t) {
   return souCliente ? { conta: t.trabalhador, txs: t.txAceite ? [t.txAceite] : [] } : { conta: t.cliente, txs: t.txCriacao ? [t.txCriacao] : [] };
 }
 /** Manda o meu contato cifrado para a outra parte, pelo avisador (de graça). */
+/** Detalhe do trabalho + o que só os eventos têm (descrição e as transações de criação e aceite, de onde sai a chave da conversa). */
+async function detalheCompleto(id) {
+  const t = await S.escrow.detalhe(id).catch(() => null);
+  if (!t) return null;
+  const r = S.escrow.resumoTrabalhos().get(String(id));
+  return { ...t, descricao: r?.descricao, txCriacao: r?.txCriacao, txAceite: r?.txAceite };
+}
+/** Endereço (ou chave Pix) que eu, cliente, guardei para este trabalho. */
+function enderecoDoTrabalho(t) {
+  try { return localStorage.getItem(`xbrl.endereco.${t.modalidade === 0 ? t.chegadaHash : t.codigoHash}`) || ""; } catch { return ""; }
+}
 async function enviarContato(t, silencioso = false) {
   const f = lerFicha(t.id);
-  if (!f.meu.wa && !(f.meu.links || []).length && !f.meu.det) { if (!silencioso) throw new Error("Preencha o WhatsApp ou um link antes de compartilhar"); return false; }
+  const souCliente = t.cliente.toLowerCase() === S.endereco.toLowerCase();
+  const end = souCliente ? enderecoDoTrabalho(t) : "";
+  if (!f.meu.wa && !(f.meu.links || []).length && !f.meu.det && !end) { if (!silencioso) throw new Error("Preencha o WhatsApp ou um link antes de compartilhar"); return false; }
   const o = outraParte(t);
   const pub = await S.chat.chaveDe(o.conta, o.txs);
   if (!pub) { if (!silencioso) throw new Error("Ainda não achei a chave da outra pessoa. Use \"Enviar pela conversa cifrada\"."); return false; }
-  const cif = await cifrarChat(S.carteira, pub, JSON.stringify({ ...f.meu, em: agora() }));
+  // `de`: quem mandou. O segredo da conversa é o mesmo dos dois lados, então eu também consigo abrir a minha própria ficha;
+  // sem esse campo o app confundia o MEU número com o da outra pessoa.
+  const cif = await cifrarChat(S.carteira, pub, JSON.stringify({ ...f.meu, ...(end ? { end } : {}), de: S.endereco.toLowerCase(), em: agora() }));
   const ok = await CO.postarTopico(CO.topico(S.chainId, S.imp.EscrowTrabalho, t.id), PREFIXO_CONTATO + cif).then(() => true).catch(() => false);
   if (!ok) { if (!silencioso) throw new Error("O avisador não respondeu. Use \"Enviar pela conversa cifrada\"."); return false; }
   f.postadoEm = Date.now();
+  if (end) f.endEnviadoEm = Date.now();
   gravarFicha(t.id, f);
   return true;
+}
+/** Cliente: assim que alguém é confirmado, o endereço (ou a chave Pix) e o contato vão SOZINHOS, cifrados,
+ *  pelo avisador. Ninguém precisa lembrar de tocar em "Enviar endereço". Reenvia a cada 6 h (o avisador guarda 12 h). */
+async function entregarPendentes(so = null) {
+  if (!S.chat || !S.carteira || !S.escrow) return;
+  const ids = so ? [so] : (S.trabalhosVivos?.lista || []).filter((x) => x.souCliente).map((x) => x.id);
+  for (const id of ids.slice(0, 8)) {
+    const t = await detalheCompleto(id);
+    if (!t || t.encerrado || t.estado < 1 || t.estado > 3 || t.trabalhador === E.ZeroAddress) continue;
+    if (t.cliente.toLowerCase() !== S.endereco.toLowerCase()) continue;
+    const f = lerFicha(t.id);
+    const temAlgo = enderecoDoTrabalho(t) || f.meu.wa || (f.meu.links || []).length || f.meu.det;
+    const vencido = !f.postadoEm || Date.now() - f.postadoEm > 6 * 3600_000;
+    if (!temAlgo || !vencido) continue;
+    const primeira = !f.endEnviadoEm && enderecoDoTrabalho(t);
+    const ok = await enviarContato(t, true).catch(() => false);
+    if (ok && primeira) toast(ehPix(t.descricao) ? "🔑 Sua chave Pix foi, cifrada, para quem aceitou" : "📍 Seu endereço foi, cifrado, para quem aceitou");
+  }
 }
 /** Lê o contato da outra parte (avisador, cifrado) e guarda no aparelho. */
 async function receberContato(t) {
@@ -3202,7 +3254,10 @@ async function receberContato(t) {
     try {
       const d = JSON.parse((await decifrarChat(S.carteira, pub, x.slice(PREFIXO_CONTATO.length))).texto);
       if (!(d.em > (f.deles.em || 0))) continue;
-      f.deles = { wa: normalizarWhats(d.wa), links: (Array.isArray(d.links) ? d.links : []).map((l) => ({ t: String(l.t || "").slice(0, 40), u: linkSeguro(l.u) })).filter((l) => l.u).slice(0, 8), det: String(d.det || "").slice(0, 1000), em: Number(d.em) };
+      const eu = S.endereco.toLowerCase();
+      if (d.de ? String(d.de).toLowerCase() !== o.conta.toLowerCase() : normalizarWhats(d.wa) && normalizarWhats(d.wa) === normalizarWhats(f.meu.wa || meuWhatsSalvo())) continue; // é a minha própria ficha (ou de outra pessoa)
+      if (d.de && String(d.de).toLowerCase() === eu) continue;
+      f.deles = { wa: normalizarWhats(d.wa), links: (Array.isArray(d.links) ? d.links : []).map((l) => ({ t: String(l.t || "").slice(0, 40), u: linkSeguro(l.u) })).filter((l) => l.u).slice(0, 8), det: String(d.det || "").slice(0, 1000), end: String(d.end || "").slice(0, 1500), em: Number(d.em), de: d.de ? String(d.de).toLowerCase() : "" };
       mudou = true;
     } catch { /* não é para mim */ }
   }
@@ -3216,7 +3271,8 @@ function blocoContato(t, souCliente) {
   const quem = souCliente ? "quem vai fazer" : "quem contratou";
   const nome = souCliente ? "o trabalhador" : "o contratante";
   const msgWa = `Olá! Aqui é ${souCliente ? "quem contratou" : "quem vai fazer"} o trabalho #${t.id} no BRLS.`;
-  const deles = f.deles || {};
+  // Fichas antigas (sem `de`) podiam guardar o MEU próprio número como se fosse da outra pessoa
+  const deles = !f.deles?.de && f.deles?.wa && f.deles.wa === normalizarWhats(f.meu.wa || meuWhatsSalvo()) ? {} : f.deles || {};
   const recebido = deles.wa || (deles.links || []).length || deles.det;
   const meuWa = f.meu.wa || meuWhatsSalvo();
   const meusLinks = f.meu.links || [];
@@ -3293,13 +3349,16 @@ async function carregarAvisoChat(t) {
     const lido = blocoLido(t.id);
     const deles = msgs.filter((m) => m.de.toLowerCase() !== eu);
     const novas = deles.filter((m) => m.bloco > lido);
-    const m = pix ? [...deles].reverse().find((x) => RE_CHAVE_PIX.test(x.texto)) : null;
+    if (pix && !RE_CHAVE_PIX.test(lerFicha(t.id).deles?.end || "")) await receberContato(t).catch(() => false);
+    const pelaFicha = pix && RE_CHAVE_PIX.test(lerFicha(t.id).deles?.end || "") ? { texto: lerFicha(t.id).deles.end, bloco: Infinity } : null;
+    const m = pix ? pelaFicha || [...deles].reverse().find((x) => RE_CHAVE_PIX.test(x.texto)) : null;
     if (m) {
       chavePixRecebida = RE_CHAVE_PIX.exec(m.texto)[1].trim();
-      const nova = m.bloco > lido;
+      const vista = (() => { try { return localStorage.getItem(`xbrl.pix.vista.${S.chainId}.${t.id}`) === "1"; } catch { return false; } })();
+      const nova = m.bloco === Infinity ? !vista : m.bloco > lido;
       box.innerHTML = `<div class="cartao aviso-chat pix"><h2 style="margin-top:0">🔑 A chave Pix chegou${nova ? " · nova" : ""}</h2><p style="white-space:pre-line">${esc(m.texto)}</p>
         <button class="btn prim" data-acao="copiar-pix">📋 Copiar chave Pix</button><p class="mudo">Faça o Pix pelo app do seu banco, no valor combinado. O BRLS só é liberado depois que o dinheiro cair na conta de quem mandou a chave.</p></div>`;
-      if (nova) { toast("🔑 A chave Pix chegou!"); marcarLido(t.id); }
+      if (nova) { toast("🔑 A chave Pix chegou!"); marcarLido(t.id); try { localStorage.setItem(`xbrl.pix.vista.${S.chainId}.${t.id}`, "1"); } catch { /* sem armazenamento */ } }
     } else if (pix) {
       box.innerHTML = `<p class="mudo aviso-chat">⏳ Esperando a chave Pix de quem travou os BRLS. Quando ela chegar, aparece aqui e você recebe um aviso.</p>`;
     } else if (novas.length) {
@@ -3312,8 +3371,12 @@ async function carregarAvisoChat(t) {
 async function carregarRota(t) {
   if (!S.chat) return;
   try {
-    const msgs = await S.chat.ler(idConversa(S.imp.EscrowTrabalho, t.id), S.carteira);
-    const m = [...msgs].reverse().find((x) => x.de.toLowerCase() === t.cliente.toLowerCase() && coordenadasNoTexto(x.texto).length);
+    if (!lerFicha(t.id).deles?.end) await receberContato(t).catch(() => false);
+    const pelaFicha = lerFicha(t.id).deles?.end;
+    const msgs = pelaFicha ? [] : await S.chat.ler(idConversa(S.imp.EscrowTrabalho, t.id), S.carteira).catch(() => []);
+    const doCliente = [...msgs].reverse().filter((x) => x.de.toLowerCase() === t.cliente.toLowerCase());
+    const achada = doCliente.find((x) => coordenadasNoTexto(x.texto).length) || doCliente.find((x) => /^📍/u.test(x.texto));
+    const m = pelaFicha ? { texto: pelaFicha } : achada;
     const box = $("#rota");
     if (!box) return;
     if (ehPix(S.escrow.resumoTrabalhos().get(String(t.id))?.descricao)) { box.innerHTML = ""; return; } // Pix: não há endereço, a chave aparece no aviso
@@ -3388,7 +3451,7 @@ function cartaoCorreio(t, item, cor) {
     return `<div class="cartao correio destaque">
       <h2 style="margin-top:0">🙋 ${cor ? "Um motorista quer fazer sua corrida" : "Alguém quer aceitar seu trabalho"}</h2>
       ${cor ? `<p>${linhaMotorista(item.de)}</p>` : ""}
-      <div class="linha"><span>${esc(curto(item.de))}</span><span>${r ? `${estrelasNivel(r.nivel)} <b>${esc(r.nomeNivel)}</b> <small class="mudo">${Number(r.contrapartes)} ${Number(r.contrapartes) === 1 ? "pessoa" : "pessoas"} · ${r.idadeDias} dias</small>` : ""}</span></div>
+      <div class="linha"><span>${esc(curto(item.de))}</span><span>${r ? `${notaRep(r)} <small class="mudo">${Number(r.contrapartes)} ${Number(r.contrapartes) === 1 ? "pessoa" : "pessoas"} · ${r.idadeDias} dias</small>` : ""}</span></div>
       <p>${cor ? "Ele" : "A pessoa"} está <b>sem POL</b> para a taxa da rede. Se você aceitar, o seu app envia o pedido ${cor ? "dele" : "dela"} (você paga a taxa, centavos)${precisaAprovar ? ` e já ${cor ? "aprova ele como seu motorista" : "aprova a pessoa"}` : ""}.${t.kitGas > 0n ? ` O gás que você deixou (${fmt(t.kitGas, 18, 2)} POL) vai para ${cor ? "ele" : "ela"}, para não travar no caminho.` : ""}</p>
       ${botaoSegurar(cor ? "aceitar este motorista" : "aceitar esta pessoa", `correio-aceitar:${k}`)}
       <button class="btn sec" data-acao="correio-recusar" data-k="${esc(k)}">Recusar</button></div>`;
@@ -3598,6 +3661,10 @@ async function acao(nome, el) {
       gravarSacola(s);
       return render();
     }
+    case "sac-modo-retirar":
+    case "sac-modo-entregar":
+      S.sacolaModo = nome === "sac-modo-retirar" ? "retirar" : "entregar";
+      return render();
     case "sac-limpar":
       gravarSacola({ loja: null, itens: [] });
       toast("Sacola limpa");

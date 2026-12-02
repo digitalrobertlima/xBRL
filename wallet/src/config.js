@@ -7,7 +7,7 @@ import { ABIS } from "./abis.js";
 
 export { ABIS };
 
-export const VERSAO = "3.10.0";
+export const VERSAO = "3.10.1";
 export const CREATOR_TREASURY = "0x2F8Fe2689411Bb336301AD4f2DC4077D433F43d1";
 export const TAXA_BPS = 10n; // 0,1% na emissão, no resgate e nos pagamentos do Escrow (transferência é grátis)
 
@@ -21,12 +21,14 @@ export const REDES = {
     curto: "Polygon",
     nativo: { simbolo: "POL", decimais: 18 },
     explorer: "https://polygonscan.com",
-    // RPCs públicos, sem cadastro. A carteira usa todos com fallback automático.
+    // RPCs públicos, sem cadastro. A carteira usa todos com fallback automático (e descansa quem recusar).
+    // Fora (dez/2026): polygon-rpc.com (desligado em 16/02/2026, responde 401) e 1rpc.io (só 200 pedidos por dia por pessoa).
     rpcs: [
       "https://polygon.drpc.org",
-      "https://1rpc.io/matic",
-      "https://polygon-rpc.com",
-      "https://polygon-bor-rpc.publicnode.com", // por último: recusa (403) algumas consultas sem chave
+      "https://rpc-mainnet.matic.quiknode.pro",
+      "https://polygon.api.onfinality.io/public",
+      "https://poly.api.pocket.network", // recusa (403) as saídas do Tor
+      "https://polygon-bor-rpc.publicnode.com", // por último: recusa (403) algumas consultas sem chave e parte das saídas do Tor
     ],
     prioridadeMinimaGwei: 30n, // Polygon exige gorjeta mínima ~25–30 gwei
     tokens: [

@@ -6,6 +6,7 @@
 // - Chegada ao local é comprovada por código/QR (palavras), nunca por GPS (falsificável).
 // =====================================================================
 import { REDE_PELA_PONTE } from "./rede-ponte.js"; // primeiro: no app Android, a rede vem pela Caixa Forte (Tor)
+import "./rede-educada.js"; // segundo: limite educado por servidor (depois da ponte do APK)
 import { carregarImplantacaoBeta } from "./config.js";
 import { ABIS, COFRE, CREATOR_TREASURY, ESCROW, REDE_PADRAO, REDES, SEGURANCA, TANQUE, VERSAO, carregarImplantacao, linkExplorer } from "./config.js";
 import * as K from "./keystore.js";
@@ -167,6 +168,7 @@ function traduzirErro(e) {
   if (/insufficient funds/i.test(msg)) return "POL insuficiente para a taxa da rede. Abasteça o tanque.";
   if (/user rejected|denied/i.test(msg)) return "Operação cancelada.";
   if (/missing revert data|execution reverted|CALL_EXCEPTION/i.test(msg)) return "A rede recusou a operação. O mais comum é faltar BRLS (o valor fica travado) ou POL para a taxa. Confira os saldos na tela Início.";
+  if (/usage limit|rate limit|too many requests|respondeu (401|403|429)|-32001|-32005|aguardando para não sobrecarregar/i.test(msg)) return "Os servidores públicos da rede Polygon estão recusando pedidos agora. Seu dinheiro está seguro: o app troca de servidor sozinho. Tente de novo em alguns minutos.";
   if (/network|fetch|timeout|failed to detect/i.test(msg)) return "Sem conexão com a rede Polygon. Verifique a internet.";
   return msg.length > 180 ? msg.slice(0, 180) + "…" : msg;
 }
@@ -3114,7 +3116,7 @@ ${esc(enderecoGuardado)}</p>${botoesGps(enderecoGuardado, rotulosPontos(endereco
   }
   if ($("#cor-gorjeta-v")) ligarMaximo("#cor-gorjeta-v", saldoBrls);
   vivo().catch(() => {});
-  vigiar("TRABALHO", vivo, 12000);
+  vigiar("TRABALHO", vivo, 20000); // 20 s: atualiza a tela sem pesar nos servidores públicos
 };
 
 /** Partes da corrida na tela do trabalho: motorista, mapa, segurança, cancelamento, contraproposta, gorjeta. */

@@ -1,0 +1,70 @@
+{
+  "versao": 1,
+  "sobre": "Lista aberta de apps da rede BRLS. Para entrar, siga DESENVOLVEDORES.md e abra um pull request. situacao: ativo | revisao | em-breve | procura-se.",
+  "apps": [
+    {
+      "id": "brls",
+      "nome": "BRLS — Real Soberano",
+      "icone": "🏛️",
+      "resumo": "Real digital 1:1: guardar, pagar, receber e contratar com o pagamento guardado até o serviço ser feito.",
+      "url": "https://digitalrobertlima.github.io/xBRL/wallet/",
+      "origem": "https://digitalrobertlima.github.io",
+      "codigo": "https://github.com/digitalrobertlima/xBRL",
+      "permissoes": ["enviar", "assinar", "conversa"],
+      "situacao": "ativo"
+    },
+    {
+      "id": "mensagens",
+      "nome": "Mensagens",
+      "icone": "💬",
+      "resumo": "Conversa cifrada de ponta a ponta, sem número de telefone, e sem internet entre celulares próximos.",
+      "codigo": "https://github.com/digitalrobertlima/xBRL/issues",
+      "situacao": "em-breve"
+    },
+    {
+      "id": "mercado",
+      "nome": "Mercado",
+      "icone": "🛍️",
+      "resumo": "Lojas, comida e entregas da sua cidade, com busca por cidade e bairro.",
+      "codigo": "https://github.com/digitalrobertlima/xBRL/issues",
+      "situacao": "em-breve"
+    },
+    {
+      "id": "corrida",
+      "nome": "Corrida",
+      "icone": "🚗",
+      "resumo": "Corrida de pessoa para pessoa, paga em BRLS. Pausada até haver um jeito de conferir a CNH de quem dirige.",
+      "codigo": "https://github.com/digitalrobertlima/brls-corrida",
+      "situacao": "em-breve"
+    },
+    {
+      "id": "investir",
+      "nome": "Investir",
+      "icone": "📈",
+      "resumo": "Bitcoin como reserva e fundos de troca da Uniswap com faixa em porcentagem e depósito de um lado só.",
+      "codigo": "https://github.com/digitalrobertlima/xBRL/issues",
+      "situacao": "em-breve"
+    },
+    {
+      "id": "vaquinha",
+      "nome": "Vaquinha",
+      "icone": "🤝",
+      "resumo": "Juntar dinheiro com amigos para uma causa; o dinheiro só sai quando a meta é atingida ou volta para quem deu.",
+      "situacao": "procura-se"
+    },
+    {
+      "id": "caderninho",
+      "nome": "Caderninho do fiado",
+      "icone": "📒",
+      "resumo": "A loja anota o fiado do cliente, o cliente vê e paga em BRLS quando puder.",
+      "situacao": "procura-se"
+    },
+    {
+      "id": "dividir-contas",
+      "nome": "Dividir contas",
+      "icone": "🧾",
+      "resumo": "Dividir aluguel, luz e internet da casa; cada um paga a sua parte e todos veem quem já pagou.",
+      "situacao": "procura-se"
+    }
+  ]
+}

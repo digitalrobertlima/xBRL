@@ -15,14 +15,25 @@ export class ProvedorRotativo extends E.JsonRpcApiProvider {
     this._espera = lenta ? 45_000 : 12_000;
     this._urls = urls;
     this._atual = 0;
+    this._descanso = new Map(); // url → até quando não pedir nada a ele
+  }
+
+  /** Servidor que recusou descansa: sem chave/bloqueado (401/403) 6 h; limite (429, "usage limit") 15 min; o resto 30 s. */
+  _descansar(url, e) {
+    const m = String(e?.message || e);
+    const ms = /respondeu (401|403)\b/.test(m) ? 6 * 3600_000 : /respondeu 429|usage limit|rate limit|too many|-32001|-32005/i.test(m) ? 15 * 60_000 : 30_000;
+    this._descanso.set(url, Date.now() + ms);
   }
 
   async _send(payload) {
     const corpo = JSON.stringify(payload);
     const unico = Array.isArray(payload) ? payload[0] : payload;
     let ultimo;
-    for (let n = 0; n < this._urls.length; n++) {
-      const k = (this._atual + n) % this._urls.length;
+    const agora = Date.now();
+    const ordem = this._urls.map((_, n) => (this._atual + n) % this._urls.length);
+    // Primeiro os que não estão descansando; se todos estiverem, tenta mesmo assim (o app nunca para)
+    const vez = ordem.filter((k) => !(this._descanso.get(this._urls[k]) > agora)).concat(ordem.filter((k) => this._descanso.get(this._urls[k]) > agora));
+    for (const k of vez) {
       const url = this._urls[k];
       try {
         const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: corpo, signal: AbortSignal.timeout(this._espera) });
@@ -39,6 +50,7 @@ export class ProvedorRotativo extends E.JsonRpcApiProvider {
         return lista;
       } catch (e) {
         ultimo = e;
+        this._descansar(url, e);
       }
     }
     throw ultimo;

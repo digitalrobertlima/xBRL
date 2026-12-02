@@ -7,7 +7,7 @@
 //   - nas leituras da blockchain que não mudam (rede) ou mudam devagar (bloco atual, saldos), idem;
 //   - servidor respondeu 429/503: recua (respeita Retry-After; senão 15 s, 30 s, 1 min… até 10 min).
 // Sem o servidor, o app continua: usa a última resposta guardada ou trata como "sem rede" (já sabe lidar).
-// Mesmo arquivo no BRLS (wallet/src/rede-educada.js) e na Caixa Forte (rede-educada.js).
+// Mesmo arquivo no BRLS (wallet/src/rede-educada.js), na Caixa Forte (rede-educada.js) e no brls-investir (src/rede-educada.js).
 // Limites públicos de referência (dez/2026): ntfy recarrega 1 pedido a cada 5 s por IP (rajada 60);
 // Nominatim 1 por segundo; servidor de rotas OSRM é só demonstração; RPCs gratuitos ~25 pedidos/s.
 // No Tor muita gente sai pelo mesmo IP: por isso a folga é grande.
@@ -26,6 +26,8 @@
     { nome: "rotas", re: /(^|\.)router\.project-osrm\.org$/, porMin: 6, rajada: 3, cacheGet: 3_600_000 },
     { nome: "mapa", re: /(^|\.)tile\.openstreetmap\.org$/, porMin: 240, rajada: 80 },
     { nome: "precos", re: /coingecko|llama\.fi|binance\.com|geckoterminal|awesomeapi|coinbase|kraken|cryptocompare/, porMin: 6, rajada: 4, cacheGet: 45_000 },
+    { nome: "explorador", re: /(^|\.)blockscout\.com$/, porMin: 30, rajada: 15, cacheGet: 30_000 },
+    { nome: "bancocentral", re: /(^|\.)olinda\.bcb\.gov\.br$/, porMin: 6, rajada: 3, cacheGet: 600_000 },
     { nome: "bitcoin", re: /mempool\.|blockstream\.info|blockchair|insight\.dash|bitcoin-austria/, porMin: 10, rajada: 6, cacheGet: 20_000 },
     { nome: "rpc", re: /./, porMin: 90, rajada: 40, rpc: true },
   ];

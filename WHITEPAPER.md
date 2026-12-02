@@ -245,7 +245,13 @@ O protocolo não toca em reais nem em Pix: é um acordo entre pessoas, com o BRL
 ## 13. A carteira
 
 - PWA (funciona no navegador e instala como app) e dentro do APK da Caixa Forte, com toda a rede pelo Tor.
-- Chave BIP-39 de 12 ou 24 palavras (inglês ou português), caminho `m/44'/60'/0'/0/0`, cifrada com
+- **Casa dos apps** (dez/2026): o Início mostra "Seu dinheiro" (pagar, receber, comprar, resgatar, extrato, tanque) e
+  "Apps": Mercado, Trabalhos e Cofre de dentro da carteira, mais a lista aberta `apps/registro.json` (Bitcoin,
+  Investir, Entregas…). O que ainda não existe aparece como "em breve" ou "procura-se", com o que vai fazer, o
+  que falta resolver e um convite a quem programa.
+- **Várias contas da mesma frase** (`m/44'/60'/0'/0/0`, `/1`, `/2`…), com apelidos só no aparelho; as mesmas
+  palavras recuperam todas.
+- Chave BIP-39 de 12 ou 24 palavras (inglês ou português), caminho `m/44'/60'/0'/0/<conta>`, cifrada com
   AES-256-GCM; chave de dados protegida por PIN (PBKDF2-SHA256, 600 mil iterações) e opcionalmente biometria
   (WebAuthn PRF). Bloqueio automático em 5 min.
 - Mover dinheiro exige **deslizar para confirmar**; aprovações de token sempre do valor exato.
@@ -296,6 +302,9 @@ A fonte oficial é `wallet/src/deployments/137.json`, gerado só pelo script de 
 ## 18. Roteiro
 
 - **Agora (beta):** primeiros anúncios e lojas em BH, serviços e entregas reais com valores pequenos; o dono é o primeiro caixa Pix ⇄ BRLS.
+- **Feito em dez/2026:** casa dos apps no Início, várias contas, apps separados **Investir** (Meu balanço, só o passado,
+  sem promessa de rendimento) e **Entregas** (a pé e de bicicleta; moto em breve), Caixa Forte e APK passam a sair
+  deste repositório (pasta `caixa/`, versão do APK recomeçando em v0.0.1).
 - **Redesenho da experiência (dez/2026):** Caixa Forte como casa dos apps, "colocar dinheiro com Pix" num toque, chave das 12 palavras ensinada, contatos só no aparelho (sem nome público global), apps futuros com página "em breve" aberta a quem programa.
 - **Antes de divulgação ampla:** auditoria externa, recompensa por falhas, parecer jurídico, termos de uso.
 - **Depois:** posições do cofre como NFT (num contrato **novo**, sem poder extra aos atuais), mais lastros só em

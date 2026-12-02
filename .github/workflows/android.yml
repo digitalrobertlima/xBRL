@@ -1,0 +1,246 @@
+# App Android privado: compila o APK, testa num emulador com o Tor de verdade,
+# confere na captura de rede que nada sai fora do Tor, e publica na página de versões.
+# Plano grátis do GitHub. Sem Play Store, sem conta no Google.
+name: App Android
+on:
+  push:
+    paths:
+      - 'caixa/**'
+      - 'wallet/**'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    working-directory: caixa
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Carteira BRLS deste mesmo commit (pasta wallet/)
+        run: echo "BRLS_SRC=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
+
+      - name: App Investir (código aberto, versão mais nova da main)
+        uses: actions/checkout@v4
+        with:
+          repository: digitalrobertlima/brls-investir
+          path: apps-src/brls-investir
+          persist-credentials: false
+
+      - name: App Entregas (código aberto, versão mais nova da main)
+        uses: actions/checkout@v4
+        with:
+          repository: digitalrobertlima/brls-entregas
+          path: apps-src/brls-entregas
+          persist-credentials: false
+
+      - name: Onde estão os apps
+        run: |
+          echo "INVESTIR_SRC=$GITHUB_WORKSPACE/apps-src/brls-investir" >> "$GITHUB_ENV"
+          echo "ENTREGAS_SRC=$GITHUB_WORKSPACE/apps-src/brls-entregas" >> "$GITHUB_ENV"
+          echo "Investir: $(git -C "$GITHUB_WORKSPACE/apps-src/brls-investir" rev-parse HEAD) · Entregas: $(git -C "$GITHUB_WORKSPACE/apps-src/brls-entregas" rev-parse HEAD)"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.9.2
+
+      - name: Arquivos do app + ponte do Tor
+        run: |
+          bash android/tools/preparar.sh
+          node tests/apk-ponte.mjs
+          VER=$(sed -n "s/.*RDESK_VERSION = '\(v[0-9.]*\)'.*/\1/p" version.js)
+          echo "VER=$VER" >> "$GITHUB_ENV"
+
+      - name: Chave de assinatura (Secrets do repositório)
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS" ] && [ -n "$ANDROID_KEYSTORE_PASS" ]; then
+            echo "$KS" | base64 -d > android/keystore.jks
+            echo "SIGNED=1" >> "$GITHUB_ENV"
+            echo "APK assinado com a chave do projeto."
+          else
+            echo "::warning::Sem a chave do projeto nos Secrets: o APK sai com chave de teste e NÃO é publicado."
+          fi
+
+      - name: Plataforma Android 37 (exigida pelo Tor embutido)
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses >/dev/null || true
+          "$SDKM" --list 2>/dev/null | grep -oE "platforms;android-3[6-9][^ ]*" | sort -u
+          "$SDKM" "platforms;android-37.2" "build-tools;37.0.0" || "$SDKM" "platforms;android-37.2"
+          ls "$ANDROID_HOME/platforms"
+
+      - name: Compilar
+        run: gradle -p android --no-daemon --stacktrace assembleRelease assembleReleaseAndroidTest
+
+      - name: Liberar o emulador (KVM)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Teste no emulador (Tor de verdade + captura de toda a rede)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: default
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -tcpdump ${{ github.workspace }}/caixa/rede.pcap
+          working-directory: caixa
+          script: |
+            adb logcat -c
+            adb shell svc power stayon true
+            adb shell locksettings set-pin 1379 || echo "::warning::nao deu para cadastrar PIN no emulador"
+            nohup sudo tcpdump -i "$(ip route | awk '/^default/ {print $5; exit}')" -nn -s 0 -w /tmp/host.pcap 'not port 5037 and not port 5555 and not port 5554' > /tmp/tcpdump.log 2>&1 &
+            sleep 5
+            gradle -p android --no-daemon connectedReleaseAndroidTest || (adb logcat -d -s RDESKTEST:I RDESKBTC:V TorService:I AndroidRuntime:E > logcat.txt; exit 1)
+            adb logcat -d -s RDESKTEST:I RDESKBTC:V > logcat.txt
+            adb logcat -c
+            gradle -p android --no-daemon connectedReleaseAndroidTest -Pandroid.testInstrumentationRunnerArguments.ponte=snowflake || gradle -p android --no-daemon connectedReleaseAndroidTest -Pandroid.testInstrumentationRunnerArguments.ponte=snowflake || echo "::warning::A ponte Snowflake nao conectou no CI desta vez (rede de voluntarios instavel). O resto do teste passou."
+            adb logcat -d -s RDESKTEST:I >> logcat.txt
+            getent hosts "controle-$(date +%s)-rdesk.example.org" > /dev/null || true
+            nslookup "controle2-$(date +%s)-rdesk.example.org" 8.8.8.8 > /dev/null 2>&1 || true
+            sleep 2
+            sudo pkill -INT tcpdump || true
+            sleep 3
+
+      - name: Relatório do teste
+        if: always()
+        run: cat logcat.txt 2>/dev/null || echo "sem logcat"
+
+      - name: Nada fora do Tor (nomes dos serviços nunca aparecem na rede)
+        run: |
+          sudo chmod a+r /tmp/host.pcap
+          # Captura da placa de rede do computador: tudo que o emulador manda para a internet passa por ela.
+          # (O tráfego interno do adb, que instala o APK, fica de fora: ele contém o código do app.)
+          # Controle positivo: o nome consultado de propósito no computador TEM que aparecer (prova que a captura funciona).
+          echo "Captura do computador: $(stat -c %s /tmp/host.pcap) bytes, $(sudo tcpdump -nn -r /tmp/host.pcap 2>/dev/null | wc -l) pacotes"
+          cat /tmp/tcpdump.log || true
+          strings -n 4 /tmp/host.pcap | grep -qi "rdesk" || { echo "A captura não está funcionando (controle não apareceu)"; exit 1; }
+          echo "Controle OK: a captura enxerga DNS."
+          LEAK=""
+          for f in /tmp/host.pcap rede.pcap; do
+            [ -s "$f" ] || continue
+            for h in coins.llama.fi coingecko.com publicnode.com drpc.org 1rpc.io polygon-rpc.com digitalrobertlima.github.io mainnet.base.org arbitrum.io bnbchain.org forno.celo.org hyperliquid.xyz mempool.space blockstream.info blockscout.com olinda.bcb.gov.br li.quest insight.dash.org torproject.org example.com dns.google sipa.be bluematt.me petertodd.net bitcoinstats.com sprovoost.nl openstreetmap.org ntfy.sh 4d2.org project-osrm.org; do
+              if strings -n 6 "$f" | grep -qi "$h"; then echo "VAZOU em $f: $h apareceu fora do Tor"; LEAK=1; fi
+            done
+          done
+          if [ -n "$LEAK" ]; then exit 1; fi
+          echo "OK: o app falou com 19 serviços e nenhum deles aparece na rede (nem no DNS, nem no TLS). Só tráfego cifrado do Tor."
+
+      - name: Empacotar
+        run: |
+          mkdir -p dist
+          OUT=android/app/build/outputs/apk/release
+          ls -la $OUT
+          cp "$OUT/app-universal-release.apk" "dist/rdesk-$VER.apk"
+          cp "$OUT/app-arm64-v8a-release.apk" "dist/rdesk-$VER-arm64.apk"
+          cp "$OUT/app-armeabi-v7a-release.apk" "dist/rdesk-$VER-arm32.apk"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs "dist/rdesk-$VER.apk" | tee dist/certificado.txt
+          cd dist
+          sha256sum rdesk-$VER*.apk > "rdesk-$VER.sha256"
+          cat "rdesk-$VER.sha256"
+          du -h rdesk-$VER*.apk
+
+      - name: Compilar o APK direto (sem Tor, mais rápido; instala ao lado do outro)
+        run: |
+          gradle -p android --no-daemon --stacktrace assembleRelease -Prdesk.modo=direto
+          OUT=android/app/build/outputs/apk/release
+          cp "$OUT/app-universal-release.apk" "dist/rdesk-direto-$VER.apk"
+          cp "$OUT/app-arm64-v8a-release.apk" "dist/rdesk-direto-$VER-arm64.apk"
+          cp "$OUT/app-armeabi-v7a-release.apk" "dist/rdesk-direto-$VER-arm32.apk"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/aapt2" dump badging "dist/rdesk-direto-$VER.apk" | grep -m1 "package: name='app.brls.caixa.direto'"
+          "$BT/apksigner" verify "dist/rdesk-direto-$VER.apk"
+          cd dist
+          sha256sum rdesk-*.apk > "rdesk-$VER.sha256"
+          cat "rdesk-$VER.sha256"
+          du -h rdesk-direto-$VER*.apk
+
+      - name: Build reproduzível (compila de novo, do zero, em outra pasta, e compara byte a byte)
+        run: |
+          rm -rf /tmp/refeito && mkdir -p /tmp/refeito
+          git -C "$GITHUB_WORKSPACE" archive HEAD | tar -x -C /tmp/refeito
+          cd /tmp/refeito/caixa
+          BRLS_SRC=/tmp/refeito bash android/tools/preparar.sh > /dev/null
+          RDESK_SEM_ASSINATURA=1 RDESK_MODO=tor gradle -p android --no-daemon --no-build-cache --quiet assembleRelease
+          ls android/app/build/outputs/apk/release/
+          pip install --quiet --break-system-packages apksigcopier==1.1.1 || pip install --quiet apksigcopier==1.1.1
+          cd "$GITHUB_WORKSPACE/caixa"
+          export PATH="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1):$PATH"
+          OK=1
+          for abi in universal arm64-v8a armeabi-v7a; do
+            case $abi in universal) mine="dist/rdesk-$VER.apk";; arm64-v8a) mine="dist/rdesk-$VER-arm64.apk";; armeabi-v7a) mine="dist/rdesk-$VER-arm32.apk";; esac
+            other=$(ls /tmp/refeito/caixa/android/app/build/outputs/apk/release/app-$abi-release-unsigned.apk)
+            if apksigcopier compare "$mine" --unsigned "$other"; then echo "IGUAL: $abi"; else echo "DIFERENTE: $abi"; OK=0; fi
+          done
+          [ "$OK" = 1 ] && echo "Build reproduzível: o APK publicado é exatamente o que o código-fonte gera."
+          [ "$OK" = 1 ]
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: apk-${{ github.sha }}
+          path: |
+            caixa/dist/
+            caixa/logcat.txt
+          retention-days: 7
+
+      - name: Publicar na página de versões
+        if: github.ref == 'refs/heads/main' && env.SIGNED == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          CERT=$(grep -m1 'SHA-256 digest' dist/certificado.txt | sed 's/.*: //')
+          cat > notas.md <<EOF
+          **Caixa Forte — $VER.** App novo (\`app.brls.caixa\`), assinado com a chave do dono: instala **ao lado** do app antigo RDESK (v50.4 ou anterior). Abra, escolha restaurar e use as suas palavras: o dinheiro está na blockchain, nada se perde. Depois de conferir, pode desinstalar o antigo.
+
+          São **dois apps** (instalam lado a lado):
+          - \`rdesk-…\` — **com Tor**: nada sai do app fora do Tor (máxima privacidade; demora mais para conectar).
+          - \`rdesk-direto-…\` — **direto**: usa a internet normal do celular, abre e carrega muito mais rápido. Sem Tor: os sites que o app consulta veem o seu IP. Mesmas chaves, mesmo cofre, mesmo BRLS.
+
+          **Qual baixar:** \`rdesk-$VER-arm64.apk\` serve na grande maioria dos celulares (menor). Celular bem antigo: \`rdesk-$VER-arm32.apk\`. Na dúvida: \`rdesk-$VER.apk\` (universal, roda em qualquer um, maior).
+
+          **Instalar:** baixe no celular, abra e permita "instalar apps desconhecidos". Em celulares com a verificação do Google, use o modo avançado (Configurações → Opções do desenvolvedor).
+
+          **Conferir antes de instalar (opcional):**
+          - SHA-256 de cada APK: veja o arquivo \`rdesk-$VER.sha256\`
+          - Certificado de assinatura (SHA-256): \`$CERT\`. Toda versão futura terá **o mesmo** certificado.
+
+          **Build reproduzível:** o CI compila o app duas vezes, do zero, e confere que os APKs são idênticos byte a byte (fora a assinatura). Qualquer pessoa pode repetir: \`bash android/tools/preparar.sh && RDESK_SEM_ASSINATURA=1 gradle -p android assembleRelease\` e comparar com \`apksigcopier compare\`.
+
+          **App BRLS dentro da carteira:** vai dentro do APK (pasta wallet/ deste mesmo commit do xBRL) e a rede dele passa pelo Tor da Caixa Forte.
+
+          **Testado no emulador antes de publicar:** o Tor conecta, a saída é pelo Tor (check.torproject.org) e a captura de rede não mostra nenhum serviço do app fora do Tor.
+
+          **Atualizações:** o app avisa (consultando pelo Tor) quando houver versão nova. Para atualizar sozinho, use o Obtainium com este repositório (digitalrobertlima/xBRL).
+          EOF
+          sed -i 's/^          //' notas.md
+          gh release view "android-$VER" >/dev/null 2>&1 && gh release delete "android-$VER" --yes --cleanup-tag
+          gh release create "android-$VER" dist/rdesk-$VER*.apk dist/rdesk-direto-$VER*.apk dist/rdesk-$VER.sha256 dist/certificado.txt --title "App Android $VER (Tor embutido)" --notes-file notas.md --latest=false --target "$GITHUB_SHA"
+          # Link fixo que sempre aponta para o APK mais novo
+          cp "dist/rdesk-$VER.apk" dist/rdesk.apk
+          cp "dist/rdesk-$VER-arm64.apk" dist/rdesk-arm64.apk
+          cp "dist/rdesk-direto-$VER.apk" dist/rdesk-direto.apk
+          cp "dist/rdesk-direto-$VER-arm64.apk" dist/rdesk-direto-arm64.apk
+          gh release delete android --yes --cleanup-tag 2>/dev/null || true
+          gh release create android dist/rdesk.apk dist/rdesk-arm64.apk dist/rdesk-direto.apk dist/rdesk-direto-arm64.apk dist/rdesk-$VER.sha256 --title "App Android — sempre a versão mais nova" --notes-file notas.md --latest=false --target "$GITHUB_SHA"

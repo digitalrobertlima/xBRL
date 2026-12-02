@@ -1,0 +1,10 @@
+node_modules
+package-lock.json
+tests/artifacts-*
+
+# Android
+android/app/src/main/assets/
+android/**/build/
+android/.gradle/
+android/keystore.jks
+android/local.properties

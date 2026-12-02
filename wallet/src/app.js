@@ -34,6 +34,11 @@ const agora = () => Math.floor(Date.now() / 1000);
 // ----------------------------------------------------------------------------
 // Estado da sessão (somente memória)
 // ----------------------------------------------------------------------------
+/** Endereço da conta em uso (a conta principal ou outra da mesma frase), lembrado mesmo com a carteira trancada. */
+function enderecoDaConta() {
+  try { return localStorage.getItem("xbrl.conta.endereco") || K.enderecoSalvo(); } catch { return K.enderecoSalvo(); }
+}
+
 const S = {
   tela: null,
   params: {},
@@ -42,7 +47,7 @@ const S = {
   provider: null,
   imp: null, // endereços do protocolo nesta rede (ou null)
   carteira: null, // HDNodeWallet conectada — só enquanto desbloqueada
-  endereco: K.enderecoSalvo(),
+  endereco: enderecoDaConta(),
   frasePendente: null,
   pinPendente: null,
   ultimoUso: Date.now(),
@@ -481,10 +486,33 @@ function passoAprovar(token, gastador, valor, rotulo = "Autorizar") {
 // ----------------------------------------------------------------------------
 // Sessão: desbloqueio e auto-bloqueio
 // ----------------------------------------------------------------------------
+// ---------- Várias contas da mesma frase ----------
+// Uma frase, várias contas (m/44'/60'/0'/0/0, /1, /2…): por exemplo, uma para o dia a dia e outra para a loja.
+// As mesmas palavras recuperam todas. O número da conta e os apelidos ficam só neste aparelho.
+const contaAtual = () => { try { return Math.min(99, Math.max(0, Number(localStorage.getItem("xbrl.conta.indice")) || 0)); } catch { return 0; } };
+const contasCriadas = () => { try { return Math.min(100, Math.max(1, Number(localStorage.getItem("xbrl.conta.quantas")) || 1, contaAtual() + 1)); } catch { return 1; } };
+const apelidos = () => { try { return JSON.parse(localStorage.getItem("xbrl.conta.apelidos") || "{}"); } catch { return {}; } };
+const nomeConta = (i) => apelidos()[i] || (i === 0 ? "Conta principal" : `Conta ${i + 1}`);
+
 function abrirSessao(frase) {
-  S.carteira = K.carteiraDaFrase(frase).connect(S.provider);
+  S.carteira = K.carteiraDaFrase(frase, contaAtual()).connect(S.provider);
   S.endereco = S.carteira.address;
+  try { localStorage.setItem("xbrl.conta.endereco", S.endereco); } catch { /* ok */ }
   S.ultimoUso = Date.now();
+}
+
+function esquecerContas() {
+  for (const k of ["xbrl.conta.indice", "xbrl.conta.quantas", "xbrl.conta.apelidos", "xbrl.conta.endereco"]) try { localStorage.removeItem(k); } catch { /* ok */ }
+}
+
+/** Troca de conta sem pedir o PIN de novo: a frase já está aberta nesta sessão. */
+function usarConta(i) {
+  const frase = S.carteira?.mnemonic?.phrase;
+  if (!frase) return toast("Desbloqueie a carteira para trocar de conta.");
+  try { localStorage.setItem("xbrl.conta.indice", String(i)); localStorage.setItem("xbrl.conta.quantas", String(Math.max(contasCriadas(), i + 1))); } catch { /* ok */ }
+  abrirSessao(frase);
+  toast(`Usando: ${nomeConta(i)}`);
+  ir("INICIO");
 }
 
 /** Conecta uma carteira de fora (Caixa Forte, MetaMask, Rabby): ela assina, o BRLS lê. */
@@ -728,7 +756,7 @@ function atualizarPlantao() {
 async function vigiaFundo() {
   atualizarPlantao();
   if (!document.hidden || !emPlantao() || !S.escrow) return;
-  const eu = String(S.endereco || K.enderecoSalvo() || "").toLowerCase();
+  const eu = String(S.endereco || enderecoDaConta() || "").toLowerCase();
   if (!eu) return;
   await S.escrow.sincronizar();
   const V = (S.fundo ||= { pronto: false, ids: new Set(), passos: new Map(), textos: new Set() });
@@ -1071,14 +1099,14 @@ TELAS.BLOQUEADA = async () => {
     if (!t) return;
     if (t.estado >= 4) { try { localStorage.removeItem(CHAVE_VIVA); } catch { /* ok */ } }
     const el = $("#bl-viva");
-    if (el) el.textContent = passoCorrida(t, t.cliente.toLowerCase() === String(K.enderecoSalvo()).toLowerCase()).texto;
+    if (el) el.textContent = passoCorrida(t, t.cliente.toLowerCase() === String(enderecoDaConta()).toLowerCase()).texto;
   };
   setTimeout(() => { atualizarBloqueada().catch(() => {}); vigiar("BLOQUEADA", atualizarBloqueada, 15000); }, 0);
   tela(`
     <div class="abertura">
       ${roseta({ tam: 120, tracos: 5 })}
       <h1>Carteira bloqueada</h1>
-      <p class="serie">Nº ${esc(curto(K.enderecoSalvo()))}</p>
+      <p class="serie">Nº ${esc(curto(enderecoDaConta()))}</p>
     </div>
     ${lerViva() ? `<div class="ok viva-bloqueada">🚗 <b>Você tem uma corrida em andamento.</b><br><span id="bl-viva">${esc(lerViva().texto)}</span><br><small>Desbloqueie para ver o mapa e o código.</small></div>` : ""}
     <div class="deslizar"><input type="range" id="deslize" min="0" max="100" value="0" aria-label="Deslize para desbloquear"><span>Deslize para desbloquear ➜</span></div>
@@ -1157,17 +1185,18 @@ TELAS.INICIO = async () => {
       <p class="cedula-pe">Saldo em BRLS · 1 BRLS = R$ 1 · ninguém congela</p>
     </section>
     ${primeirosPassos(pol, saldoX)}
+    <h2 class="casa-titulo">Seu dinheiro</h2>
     <div class="grade">
-      <button class="atalho" data-ir="ENVIAR"><span>📤</span>Enviar</button>
+      <button class="atalho" data-ir="ENVIAR"><span>📤</span>Pagar</button>
       <button class="atalho" data-ir="RECEBER"><span>📥</span>Receber</button>
       <button class="atalho" data-ir="RESERVA"><span>🪙</span>Comprar</button>
       <button class="atalho" data-acao="modo-resgatar"><span>💵</span>Resgatar</button>
-      <button class="atalho" data-ir="VITRINE"><span>🛍️</span>Vitrine</button>
-      <button class="atalho" data-ir="TRABALHOS"><span>🤝</span>Trabalhos</button>
-      <button class="atalho" data-ir="TANQUE"><span>⛽</span>Tanque</button>
       <button class="atalho" data-ir="EXTRATO"><span>🧾</span>Extrato</button>
-      <button class="atalho" data-ir="COFRE"><span>🏦</span>Cofre cripto</button>
+      <button class="atalho" data-ir="TANQUE"><span>⛽</span>Tanque</button>
     </div>
+    <h2 class="casa-titulo">Apps</h2>
+    <div class="grade apps" id="casa-apps">${casaApps()}</div>
+    <p class="mudo casa-convite">Qualquer pessoa pode criar um app para a rede BRLS. <button class="link" data-acao="app-criar">Saiba como</button></p>
     <div class="cartao">
       <div class="linha"><b>⛽ Tanque de gás</b><span>${fmt(pol, 18, 3)} ${esc(S.rede.nativo.simbolo)} / ${TANQUE.alvoPol}</span></div>
       <div class="tanque" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${tanque.nivelPct}" style="--n:${tanque.nivelPct}%"><i></i></div>
@@ -1178,6 +1207,59 @@ TELAS.INICIO = async () => {
     </div>
     <button class="btn sec" data-acao="atualizar">↻ Atualizar</button>`);
 };
+
+// ---------- Casa dos apps ----------
+// Apps de dentro da carteira (Mercado, Trabalhos, Cofre) + a lista aberta apps/registro.json (qualquer desenvolvedor).
+// O que ainda não existe aparece como "em breve" (ou "procura-se"): conta o que vai fazer, o que falta resolver
+// e convida quem programa (decisão do dono, 02/12/2026).
+const APPS_DE_DENTRO = [
+  { id: "vitrine", nome: "Mercado", icone: "🛍️", ir: "VITRINE" },
+  { id: "trabalhos", nome: "Trabalhos", icone: "🤝", ir: "TRABALHOS" },
+  { id: "cofre", nome: "Cofre cripto", icone: "🏦", ir: "COFRE" },
+];
+const FORA_DA_CASA = new Set(["brls", "mercado"]); // o próprio BRLS e o Mercado (que hoje é a Vitrine daqui)
+async function carregarRegistro() {
+  if (S.registro) return S.registro;
+  for (const url of ["../apps/registro.json", "./apps-registro.json"]) {
+    try {
+      const r = await fetch(url, { cache: "no-cache" });
+      if (r.ok) { S.registro = (await r.json()).apps.filter((a) => !FORA_DA_CASA.has(a.id)); break; }
+    } catch { /* tenta a próxima */ }
+  }
+  return S.registro || [];
+}
+function casaApps() {
+  const reg = S.registro || [];
+  if (!S.registro) carregarRegistro().then(() => { const el = $("#casa-apps"); if (el) el.innerHTML = casaApps(); });
+  const selo = { revisao: "novo", "em-breve": "em breve", "procura-se": "procura-se" };
+  return APPS_DE_DENTRO.map((a) => `<button class="atalho" data-ir="${a.ir}"><span>${a.icone}</span>${esc(a.nome)}</button>`).join("") +
+    reg.map((a) => `<button class="atalho ${a.situacao}" data-acao="app-${esc(a.id)}"><span>${esc(a.icone)}</span>${esc(a.nome)}${selo[a.situacao] ? `<small>${selo[a.situacao]}</small>` : ""}</button>`).join("");
+}
+const dentroDaCaixa = () => window.parent !== window && new URLSearchParams(location.search).get("via") === "caixaforte";
+async function abrirApp(id) {
+  if (id === "criar") {
+    return modal(`<h2>➕ Crie um app para a rede</h2>
+      <p>Qualquer pessoa no mundo pode criar uma função nova: uma vaquinha, o caderninho de fiado da loja, um jeito de dividir a conta de luz. O app roda dentro da carteira e usa o BRLS <b>sem nunca ver as palavras</b> de ninguém: tudo que mexe em dinheiro a pessoa confirma deslizando.</p>
+      <p>As ideias que esperam alguém para construir aparecem aqui como <b>procura-se</b>.</p>
+      <a class="btn" href="https://github.com/digitalrobertlima/xBRL/blob/main/DESENVOLVEDORES.md" target="_blank" rel="noopener">Como criar um app</a>
+      <button class="btn sec" data-acao="fechar-modal">Fechar</button>`);
+  }
+  const a = (await carregarRegistro()).find((x) => x.id === id);
+  if (!a) return;
+  if (a.situacao === "em-breve" || a.situacao === "procura-se") {
+    return modal(`<h2>${esc(a.icone)} ${esc(a.nome)} <small class="selo-breve">${a.situacao === "em-breve" ? "em breve" : "procura-se"}</small></h2>
+      <p>${esc(a.resumo)}</p>
+      ${a.vai?.length ? `<h3>O que vai fazer</h3><ul>${a.vai.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+      ${a.falta?.length ? `<h3>O que falta resolver</h3><ul>${a.falta.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+      <p class="mudo">${a.situacao === "procura-se" ? "Esta ideia ainda não tem quem a construa. Pode ser você!" : "Sabe programar? O código é aberto e qualquer pessoa pode ajudar."}</p>
+      <a class="btn" href="${esc(a.codigo || "https://github.com/digitalrobertlima/xBRL/blob/main/DESENVOLVEDORES.md")}" target="_blank" rel="noopener">Quero ajudar a construir</a>
+      <button class="btn sec" data-acao="fechar-modal">Fechar</button>`);
+  }
+  // Dentro da Caixa Forte: ela abre o app (com a rede pelo Tor no Android). No navegador: outra aba.
+  if (dentroDaCaixa()) return window.parent.postMessage({ brls: 1, tipo: "abrir-app", app: a.id }, "*");
+  if (!/^https:\/\/digitalrobertlima\.github\.io\//.test(a.url || "")) return;
+  window.open(`${a.url}?conta=${encodeURIComponent(S.endereco)}`, "_blank", "noopener");
+}
 
 TELAS.RECEBER = () => tela(`
   <h1>Receber</h1>
@@ -3537,7 +3619,18 @@ TELAS.AJUSTES = async () => {
       ${bioDisp && !K.temBiometria() ? `<button class="btn sec" data-acao="bio-ativar">👆 Ativar biometria</button>` : ""}
       ${K.temBiometria() ? `<button class="btn sec" data-acao="bio-desativar">Desativar biometria</button>` : ""}
     </div>
+    <div class="cartao">
+      <h2 style="margin-top:0">Suas contas</h2>
+      <p class="mudo">Mesmas palavras, contas separadas (uma para o dia a dia, outra para a loja…). As palavras recuperam todas.</p>
+      ${Array.from({ length: contasCriadas() }, (_, i) => {
+        const end = S.carteira?.mnemonic ? K.carteiraDaFrase(S.carteira.mnemonic.phrase, i).address : null;
+        return `<div class="linha"><span>${i === contaAtual() ? "✅ " : ""}<b>${esc(nomeConta(i))}</b><br><small class="mudo">${end ? esc(curto(end)) : ""}</small></span>
+          ${i === contaAtual() ? `<button class="btn sec mini" data-acao="conta-apelido-${i}">Renomear</button>` : `<button class="btn sec mini" data-acao="conta-usar-${i}">Usar</button>`}</div>`;
+      }).join("")}
+      ${contasCriadas() < 100 ? `<button class="btn sec" data-acao="conta-nova">➕ Nova conta</button>` : ""}
+    </div>
     <button class="btn sec" data-ir="BACKUP">🔑 Ver minhas palavras</button>
+    <button class="btn sec" data-acao="frase-nova">🆕 Começar com palavras novas</button>
     <button class="btn sec" data-acao="trocar-pin">🔢 Trocar PIN</button>
     <button class="btn sec" data-acao="bloquear">🔒 Bloquear agora</button>`}
     <div class="cartao">
@@ -3623,6 +3716,24 @@ async function acao(nome, el) {
     return desenharVitrine();
   }
   if (nome?.startsWith("an-status-")) return mudarStatus(nome.slice(10));
+  if (nome?.startsWith("app-")) return abrirApp(nome.slice(4));
+  if (nome?.startsWith("conta-usar-")) return usarConta(Number(nome.slice(11)));
+  if (nome?.startsWith("conta-apelido-")) {
+    const i = Number(nome.slice(14));
+    const novo = (prompt("Apelido desta conta (só aparece neste aparelho):", nomeConta(i)) || "").trim().slice(0, 30);
+    if (!novo) return;
+    const a = apelidos(); a[i] = novo;
+    try { localStorage.setItem("xbrl.conta.apelidos", JSON.stringify(a)); } catch { /* ok */ }
+    return render();
+  }
+  if (nome === "conta-nova") return usarConta(contasCriadas());
+  if (nome === "frase-nova") {
+    return modal(`<h2>🆕 Palavras novas</h2>
+      <p>Para usar palavras novas neste aparelho, primeiro <b>anote as atuais</b> (Ajustes → Ver minhas palavras): o dinheiro das contas de agora só volta com elas.</p>
+      <p>Depois, em <b>Zona de perigo</b>, apague a carteira deste aparelho e escolha <b>Criar carteira nova</b>. As palavras novas nascem aqui, no aparelho, e ninguém mais as vê.</p>
+      <p class="mudo">Quer só separar o dinheiro? Use <b>Nova conta</b>: é mais simples e as mesmas palavras recuperam tudo.</p>
+      <button class="btn sec" data-acao="fechar-modal">Entendi</button>`);
+  }
   switch (nome) {
     case "oferecer-servico":
       return ir("ANUNCIAR", { cat: "servicos" });
@@ -4111,12 +4222,14 @@ async function confirmar(nome) {
       return ir("CONFIRMAR_FRASE");
     case "esqueci":
       K.apagarCofre();
+      esquecerContas();
       fecharModal();
       S.tela = "BLOQUEADA";
       return ir("BOAS_VINDAS");
     case "apagar":
       if ($("#aj-apagar").value.trim().toUpperCase() !== "APAGAR") return toast("Digite APAGAR para confirmar");
       K.apagarCofre();
+      esquecerContas();
       S.carteira = null;
       S.endereco = null;
       return ir("BOAS_VINDAS");

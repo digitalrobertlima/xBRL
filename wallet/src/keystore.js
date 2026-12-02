@@ -97,9 +97,11 @@ export function problemaDaFrase(frase) {
   return "";
 }
 
-export function carteiraDaFrase(frase) {
+/** Conta nº `indice` da mesma frase: m/44'/60'/0'/0/<indice> (0 = a conta principal, a de sempre). */
+export function carteiraDaFrase(frase, indice = 0) {
   const f = normalizarFrase(frase);
-  return ethers().HDNodeWallet.fromPhrase(f, undefined, CAMINHO, lista(idiomaDaFrase(f) || "en"));
+  const i = Number.isInteger(indice) && indice >= 0 && indice < 100 ? indice : 0;
+  return ethers().HDNodeWallet.fromPhrase(f, undefined, CAMINHO.replace(/\/0$/, `/${i}`), lista(idiomaDaFrase(f) || "en"));
 }
 
 // --------------------------- Cripto base ---------------------------

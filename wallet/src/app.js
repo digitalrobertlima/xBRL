@@ -68,7 +68,16 @@ const TRANSICOES = {
 for (const t of ABERTAS) TRANSICOES[t] = [...ABERTAS, "BLOQUEADA"];
 TRANSICOES.AJUSTES.push("BOAS_VINDAS");
 
+// Link direto para um trabalho (ex.: o app Entregas abre "…/wallet/?trabalho=12"): depois de abrir a
+// carteira, a pessoa cai na tela desse trabalho. Só leva até a tela; nada acontece sem ela deslizar.
+let LINK_TRABALHO = (() => { const v = new URLSearchParams(location.search).get("trabalho"); return /^\d{1,12}$/.test(v || "") ? v : null; })();
+
 function ir(destino, params = {}) {
+  if (destino === "INICIO" && LINK_TRABALHO && S.carteira && S.escrow) {
+    const id = LINK_TRABALHO;
+    LINK_TRABALHO = null;
+    setTimeout(async () => { try { await S.escrow.sincronizar(); } catch { /* abre mesmo assim */ } if (S.tela === "INICIO") ir("TRABALHO", { id }); }, 0);
+  }
   const permitido = S.tela === null || destino === S.tela || (TRANSICOES[S.tela] || []).includes(destino);
   if (!permitido) {
     console.warn(`Transição bloqueada: ${S.tela} → ${destino}`);

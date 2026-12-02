@@ -10,7 +10,11 @@
       "url": "https://digitalrobertlima.github.io/xBRL/wallet/",
       "origem": "https://digitalrobertlima.github.io",
       "codigo": "https://github.com/digitalrobertlima/xBRL",
-      "permissoes": ["enviar", "assinar", "conversa"],
+      "permissoes": [
+        "enviar",
+        "assinar",
+        "conversa"
+      ],
       "situacao": "ativo"
     },
     {
@@ -45,6 +49,17 @@
       "url": "https://digitalrobertlima.github.io/brls-investir/",
       "origem": "https://digitalrobertlima.github.io",
       "codigo": "https://github.com/digitalrobertlima/brls-investir",
+      "permissoes": [],
+      "situacao": "revisao"
+    },
+    {
+      "id": "entregas",
+      "nome": "Entregas",
+      "icone": "🛵",
+      "resumo": "Para quem entrega: vagas de entrega abertas, suas entregas e quanto você ganhou. O pagamento é travado antes e liberado pelo código na porta. A pé e de bicicleta; moto em breve.",
+      "url": "https://digitalrobertlima.github.io/brls-entregas/",
+      "origem": "https://digitalrobertlima.github.io",
+      "codigo": "https://github.com/digitalrobertlima/brls-entregas",
       "permissoes": [],
       "situacao": "revisao"
     },

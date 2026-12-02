@@ -41,9 +41,12 @@
       "id": "investir",
       "nome": "Investir",
       "icone": "📈",
-      "resumo": "Bitcoin como reserva e fundos de troca da Uniswap com faixa em porcentagem e depósito de um lado só.",
-      "codigo": "https://github.com/digitalrobertlima/xBRL/issues",
-      "situacao": "em-breve"
+      "resumo": "Meu balanço: quanto entrou, quanto saiu, quanto foi de taxa e se deu lucro ou prejuízo, moeda por moeda. Só leitura, sem promessa de rendimento. Depois: liquidez de um lado só e faixa em porcentagem.",
+      "url": "https://digitalrobertlima.github.io/brls-investir/",
+      "origem": "https://digitalrobertlima.github.io",
+      "codigo": "https://github.com/digitalrobertlima/brls-investir",
+      "permissoes": [],
+      "situacao": "revisao"
     },
     {
       "id": "vaquinha",

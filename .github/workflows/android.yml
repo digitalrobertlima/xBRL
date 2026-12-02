@@ -169,7 +169,7 @@ jobs:
           cp "$OUT/app-arm64-v8a-release.apk" "dist/rdesk-direto-$VER-arm64.apk"
           cp "$OUT/app-armeabi-v7a-release.apk" "dist/rdesk-direto-$VER-arm32.apk"
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          "$BT/aapt2" dump badging "dist/rdesk-direto-$VER.apk" | grep -m1 "package: name='app.rdesk.cofre.direto'"
+          "$BT/aapt2" dump badging "dist/rdesk-direto-$VER.apk" | grep -m1 "package: name='app.brls.caixa.direto'"
           "$BT/apksigner" verify "dist/rdesk-direto-$VER.apk"
           cd dist
           sha256sum rdesk-*.apk > "rdesk-$VER.sha256"
@@ -212,7 +212,9 @@ jobs:
         run: |
           CERT=$(grep -m1 'SHA-256 digest' dist/certificado.txt | sed 's/.*: //')
           cat > notas.md <<EOF
-          **App Android do cofre — $VER.** Agora são **dois apps** (instalam lado a lado):
+          **Caixa Forte — $VER.** App novo (\`app.brls.caixa\`), assinado com a chave do dono: instala **ao lado** do app antigo RDESK (v50.4 ou anterior). Abra, escolha restaurar e use as suas palavras: o dinheiro está na blockchain, nada se perde. Depois de conferir, pode desinstalar o antigo.
+
+          São **dois apps** (instalam lado a lado):
           - \`rdesk-…\` — **com Tor**: nada sai do app fora do Tor (máxima privacidade; demora mais para conectar).
           - \`rdesk-direto-…\` — **direto**: usa a internet normal do celular, abre e carrega muito mais rápido. Sem Tor: os sites que o app consulta veem o seu IP. Mesmas chaves, mesmo cofre, mesmo BRLS.
 

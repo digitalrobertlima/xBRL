@@ -401,3 +401,7 @@ textarea { resize: vertical; }
 /* Mensagem nova / chave Pix que chegou na tela do trabalho */
 .aviso-chat.pix { border-color: var(--ipe); background: rgba(242, 184, 7, .08); }
 .aviso-chat.pix p[style] { font-family: var(--serifa, Georgia, serif); font-size: 1.05em; overflow-wrap: anywhere; }
+.aviso.ok { border-color: rgba(111, 191, 160, .6); background: rgba(111, 191, 160, .08); }
+.nota { color: var(--ipe-claro); font-variant-numeric: tabular-nums; }
+.nivel { color: var(--mudo); border: 1px solid var(--gravura); border-radius: 99px; padding: 1px 8px; margin-left: 4px; white-space: nowrap; }
+.cartao.avaliar { border-color: var(--ipe); }

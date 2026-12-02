@@ -1,7 +1,7 @@
 // xBRL — Service Worker
 // Estratégia: rede primeiro para os arquivos do próprio site (atualização imediata a cada publicação),
 // cache como reserva para funcionar offline. Chamadas a RPCs (outros domínios) nunca são interceptadas.
-const VERSAO = "brls-wallet-v3.10.0";
+const VERSAO = "brls-wallet-v3.10.1";
 const ARQUIVOS = [
   "./",
   "./index.html",
@@ -20,6 +20,7 @@ const ARQUIVOS = [
   "./src/rpc.js",
   "./src/externa.js",
   "./src/rede-ponte.js",
+  "./src/rede-educada.js",
   "./src/corrida.js",
   "./src/mapa.js",
   "./src/correio.js",

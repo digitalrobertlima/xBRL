@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>App de exemplo da rede BRLS</title>
+<style>
+  body { margin: 0; padding: 24px; font: 17px/1.5 system-ui, sans-serif; background: #0A2118; color: #F2EEE1; }
+  button { min-height: 48px; padding: 0 18px; border: 0; border-radius: 12px; background: #F2B807; color: #061710; font: inherit; font-weight: 700; }
+  code { word-break: break-all; color: #FFD35C; }
+</style>
+</head>
+<body>
+<h1>Olá, rede BRLS</h1>
+<p id="quem">Esperando a carteira…</p>
+<button id="assinar" disabled>Assinar uma mensagem de teste</button>
+<p id="resultado"></p>
+<script>
+// 1) Avisa a carteira que o app está pronto, até ela responder com a ponte.
+// 2) Pede uma assinatura: a pessoa confirma deslizando na própria carteira.
+const pendentes = new Map();
+let pai = null;
+const enviar = (msg) => pai && window.parent.postMessage({ brls: 1, ...msg }, pai);
+function pedir(method, params, descricao) {
+  const id = crypto.randomUUID();
+  enviar({ tipo: "pedido", id, method, params, descricao });
+  return new Promise((ok, falha) => pendentes.set(id, { ok, falha }));
+}
+window.addEventListener("message", (ev) => {
+  if (ev.source !== window.parent || ev.data?.brls !== 1) return;
+  const d = ev.data;
+  if (d.tipo === "ponte" && !pai) {
+    pai = ev.origin; // só conversa com quem respondeu
+    clearInterval(ola);
+    document.getElementById("quem").innerHTML = `Carteira: <code>${d.endereco}</code>`;
+    document.getElementById("assinar").disabled = false;
+  }
+  if (d.tipo === "resposta" && pendentes.has(d.id)) {
+    const p = pendentes.get(d.id);
+    pendentes.delete(d.id);
+    d.erro ? p.falha(new Error(d.erro.message)) : p.ok(d.result);
+  }
+});
+const ola = setInterval(() => window.parent !== window && window.parent.postMessage({ brls: 1, tipo: "ola" }, "*"), 1000);
+document.getElementById("assinar").addEventListener("click", async () => {
+  const texto = "0x" + [...new TextEncoder().encode("Teste do app de exemplo")].map((b) => b.toString(16).padStart(2, "0")).join("");
+  try {
+    const assinatura = await pedir("personal_sign", [texto], "Assinar um texto de teste (não gasta nada)");
+    document.getElementById("resultado").innerHTML = `Assinado: <code>${assinatura}</code>`;
+  } catch (e) {
+    document.getElementById("resultado").textContent = `Não assinado: ${e.message}`;
+  }
+});
+</script>
+</body>
+</html>

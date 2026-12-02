@@ -279,7 +279,7 @@ try {
     // ================================================================ 7. Cotações: fonte de reserva e aviso honesto
     await context.close();
     const fxCtx = await browser.newContext(MOBILE);
-    const fx = await openApp(fxCtx, url, chains, { btc, failFx: true });
+    const fx = await openApp(fxCtx, url, chains, { btc, failFx: true, rapido: true });
     await importWalletViaUi(fx.page);
     await fx.page.evaluate(() => window.RdeskWallet.refreshBalances());
     const fxPrices = await fx.page.evaluate(() => window.RdeskWallet.getPrices());

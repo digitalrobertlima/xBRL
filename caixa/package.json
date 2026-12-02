@@ -1,0 +1,25 @@
+{
+  "name": "rdesk-sentinel-tests",
+  "private": true,
+  "description": "Testes automáticos do RDESK SENTINEL (o site em si continua 100% estático, sem build).",
+  "scripts": {
+    "test": "node tests/bitcoin.test.mjs && node tests/pix-servidor.mjs && node tests/ui.mjs && node tests/flow.mjs && node tests/multichain.mjs && node tests/experience.mjs && node tests/history.mjs && node tests/bitcoin-swap.mjs && node tests/pix.mjs && node tests/creator-fee.mjs && node tests/valor-em-reais.mjs && node tests/atualizacao.mjs && node tests/aprender.mjs && node tests/chave-opcoes.mjs && node tests/trilha-e-troca.mjs && node tests/portatil.mjs && node tests/palavras.mjs && node tests/sem-internet.mjs && node tests/endereco-novo.mjs && node tests/anonimo.mjs && node tests/instalavel.mjs && node tests/seguranca.mjs && node tests/v43.mjs && node tests/portugues.mjs && node tests/v44.mjs && node tests/v45.mjs && node tests/apk-ponte.mjs && node tests/saldos.mjs && node tests/modo-teste.mjs && node tests/apps.mjs && node tests/deslizar.mjs && node tests/rotas.mjs && node tests/em-breve.mjs",
+    "test:btc": "node tests/bitcoin.test.mjs",
+    "test:ui": "node tests/ui.mjs",
+    "test:flow": "node tests/flow.mjs",
+    "test:multichain": "node tests/multichain.mjs",
+    "test:experience": "node tests/experience.mjs",
+    "test:history": "node tests/history.mjs",
+    "test:btcswap": "node tests/bitcoin-swap.mjs",
+    "test:pix": "node tests/pix.mjs",
+    "test:pixserver": "node tests/pix-servidor.mjs",
+    "test:creatorfee": "node tests/creator-fee.mjs",
+    "test:reais": "node tests/valor-em-reais.mjs",
+    "test:update": "node tests/atualizacao.mjs",
+    "test:aprender": "node tests/aprender.mjs && node tests/chave-opcoes.mjs && node tests/trilha-e-troca.mjs && node tests/portatil.mjs && node tests/palavras.mjs && node tests/sem-internet.mjs && node tests/endereco-novo.mjs && node tests/anonimo.mjs && node tests/instalavel.mjs && node tests/seguranca.mjs",
+    "test:smoke": "node tests/smoke.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

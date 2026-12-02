@@ -1,0 +1,44 @@
+name: Caixa Forte — testes
+
+on:
+  push:
+    branches: [main]
+    paths: ['caixa/**', 'wallet/**', '.github/workflows/caixa-testes.yml']
+  pull_request:
+    paths: ['caixa/**', 'wallet/**', '.github/workflows/caixa-testes.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: caixa
+
+jobs:
+  smoke:
+    name: Página e leitura on-chain (rede real)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: for f in modo-teste.js range-chart.js registry.js bitcoin.js pix.js vault-door.js updater.js version.js lessons.js learn.js sats-trail.js airgap.js pinpad.js seed-grid.js anon.js qr-scanner.js wallet-views.js onboarding.js wordlist-pt.js dash.js feel.js asset-info.js history.js ledger.js market.js pools.js relayer.js wallet-service.js defi-pix-service.js swap-picker.js app.js sw.js; do node --check "$f"; done
+      - run: npm run test:smoke
+
+  fluxo:
+    name: Carteiras, várias redes, Bitcoin e fluxo de dinheiro (redes simuladas)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm test

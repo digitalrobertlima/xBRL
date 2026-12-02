@@ -26,6 +26,7 @@ O app roda num `iframe` da Caixa Forte. A conversa é por `postMessage`, sempre 
 | app → carteira | `{ brls: 1, tipo: "pedido", id, method, params, descricao }` | Pedir algo à carteira (lista abaixo). `id` é seu, para casar com a resposta. |
 | carteira → app | `{ brls: 1, tipo: "resposta", id, result }` ou `{ …, erro: { code, message } }` | O resultado. Código 4001 = a pessoa recusou. |
 | carteira → app | `{ brls: 1, tipo: "conta", endereco }` | A pessoa trocou de carteira. |
+| app → carteira | `{ brls: 1, tipo: "abrir-app", app, trabalho? }` | Pede para abrir outro app: `"brls"` (com `trabalho` = número, abre aquele trabalho), `"investir"`, `"entregas"` ou `"bitcoin"` (volta à Caixa Forte). |
 
 Pedidos aceitos (`method`):
 

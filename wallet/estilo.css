@@ -405,3 +405,13 @@ textarea { resize: vertical; }
 .nota { color: var(--ipe-claro); font-variant-numeric: tabular-nums; }
 .nivel { color: var(--mudo); border: 1px solid var(--gravura); border-radius: 99px; padding: 1px 8px; margin-left: 4px; white-space: nowrap; }
 .cartao.avaliar { border-color: var(--ipe); }
+
+/* ---------- casa dos apps ---------- */
+.casa-titulo { font-size: var(--t1); margin: 22px 0 10px; }
+.grade.apps .atalho { position: relative; }
+.grade.apps .atalho small { font-size: 11px; color: var(--pequi); line-height: 1; }
+.grade.apps .atalho.em-breve, .grade.apps .atalho.procura-se { border-style: dashed; opacity: .85; }
+.grade.apps .atalho.revisao small { color: var(--gravura-viva); }
+.casa-convite { text-align: center; font-size: var(--t-1); margin: 12px 0 4px; }
+.link { background: none; border: 0; color: var(--ipe-claro); text-decoration: underline; cursor: pointer; padding: 0; font: inherit; }
+.selo-breve { font-family: var(--texto); font-size: 13px; color: var(--pequi); border: 1px solid var(--pequi); border-radius: 99px; padding: 1px 8px; vertical-align: middle; }

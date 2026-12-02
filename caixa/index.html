@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <!-- Privacidade: nenhum servidor consultado fica sabendo de onde veio o pedido (nem que é este app) -->
+    <meta name="referrer" content="no-referrer">
+    <meta name="theme-color" content="#0c0f16">
+    <!-- Só roda script deste próprio site; nada embutido, nada de terceiros -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https: wss:; frame-src https://digitalrobertlima.github.io; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+    <meta name="description" content="RDESK — carteira de cripto em que só você tem a chave. Receba, envie, troque e faça suas moedas renderem.">
+    <title>RDESK — sua carteira, suas moedas</title>
+
+    <!-- App instalável (WebAPK no Android, tela inicial no iPhone). Caminhos relativos: o site vive em /xBRL/caixa/ -->
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+    <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="RDESK">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="application-name" content="RDESK">
+    <link rel="stylesheet" href="fonts/fonts.css">
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- Bibliotecas servidas do próprio repositório, com hash de integridade (nenhum script de terceiros) -->
+    <script src="vendor/ethers-5.7.2.umd.min.js" integrity="sha384-Htz1SE4Sl5aitpvFgr2j0sfsGUIuSXI6t8hEyrlQ93zflEF3a29bH2AvkUROUw7J" defer></script>
+    <script src="wordlist-pt.js" defer></script>
+    <script src="dash.js" defer></script>
+    <script src="vendor/qrcode-1.0.0.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" defer></script>
+    <script src="vendor/jsqr-1.4.0.js" integrity="sha384-cZTKky7cz5Oq0xyzxf7MB8E+03uCPGEe6K+lSuL2ozIvIaDDEhBkA8CmFyncqXwm" defer></script>
+    <script src="vendor/chart-4.4.1.umd.min.js" integrity="sha384-bs/nf9FbdNouRbMiFcrcZfLXYPKiPaGVGplVbv7dLGECccEXDW+S3zjqSKR5ZEaD" defer></script>
+
+    <!-- Versão + atualização forçada (antes de tudo) -->
+    <script src="version.js"></script>
+    <script src="modo-teste.js"></script>
+    <script src="rede-educada.js"></script>
+    <script src="updater.js" defer></script>
+
+    <!-- Núcleo RDESK -->
+    <script src="range-chart.js" defer></script>
+    <script src="registry.js" defer></script>
+    <script src="bitcoin.js" defer></script>
+    <script src="pix.js" defer></script>
+    <script src="qr-scanner.js" defer></script>
+    <script src="pinpad.js" defer></script>
+    <script src="anon.js" defer></script>
+    <script src="seed-grid.js" defer></script>
+    <script src="wallet-service.js" defer></script>
+    <script src="wallet-views.js" defer></script>
+    <script src="defi-pix-service.js" defer></script>
+    <script src="swap-picker.js" defer></script>
+    <script src="feel.js" defer></script>
+    <script src="asset-info.js" defer></script>
+    <script src="history.js" defer></script>
+    <script src="ledger.js" defer></script>
+    <script src="market.js" defer></script>
+    <script src="pools.js" defer></script>
+    <script src="relayer.js" defer></script>
+    <script src="onboarding.js" defer></script>
+    <script src="vault-door.js" defer></script>
+    <script src="lessons.js" defer></script>
+    <script src="learn.js" defer></script>
+    <script src="sats-trail.js" defer></script>
+    <script src="airgap.js" defer></script>
+    <script src="slide-confirm.js" defer></script>
+    <script src="apps.js" defer></script>
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <a class="skip-link" href="#app-main">Pular para o conteúdo</a>
+
+    <!-- CABEÇALHO: quem está usando + trancar + menu. Nada técnico aqui. -->
+    <header class="app-header">
+        <button type="button" id="btn-wallet-trigger" class="who-btn" aria-label="Minhas carteiras">
+            <span class="who-avatar" aria-hidden="true">R</span>
+            <span class="who-text"><small>Carteira</small><strong>Começar</strong></span>
+        </button>
+        <div class="header-actions">
+            <button type="button" id="btn-install-pwa" class="icon-btn text" style="display:none;">Instalar</button>
+            <button type="button" id="btn-lock-vault" class="icon-btn" style="display:none;" aria-label="Trancar carteira" title="Trancar carteira"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
+            <button type="button" id="btn-open-menu" class="icon-btn" aria-label="Menu" title="Menu"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+        </div>
+    </header>
+
+    <!-- Carteira trancada: aparece só quando precisa -->
+    <div id="locked-vault-bar" class="locked-banner" style="display:none;">
+        <div class="locked-banner-text">
+            <strong>Sua carteira está trancada</strong>
+            <span>Para enviar, trocar ou render, destranque com a digital ou a senha.</span>
+        </div>
+        <div class="locked-banner-actions">
+            <button type="button" id="btn-quick-bio-unlock" class="btn-soft">Usar digital</button>
+            <button type="button" id="btn-quick-pass-unlock" class="btn-soft">Usar senha</button>
+        </div>
+    </div>
+
+    <main class="app-container" id="app-main">
+
+        <!-- =================================================================
+             INÍCIO
+             ================================================================= -->
+        <section id="tab-panel-wallet" class="tab-panel active" aria-label="Início">
+
+            <!-- Sem carteira: um convite, não um painel -->
+            <div id="welcome-card" class="welcome-card" hidden>
+                <div class="welcome-art" aria-hidden="true"><span class="coin c1">₿</span><span class="coin c2">Ξ</span><span class="coin c3">$</span></div>
+                <h1>Seu dinheiro digital, guardado por você</h1>
+                <p>Uma carteira em que só você tem a chave. Receba, envie, troque e faça suas moedas renderem.</p>
+                <button type="button" id="btn-welcome-create" class="btn-primary">Criar minha carteira</button>
+                <button type="button" id="btn-welcome-import" class="btn-text">Já tenho uma carteira</button>
+            </div>
+
+            <div id="balance-card" class="balance-card">
+                <div class="balance-top">
+                    <span class="balance-label">Seu saldo</span>
+                    <button type="button" id="btn-toggle-balances" class="eye-btn" aria-pressed="false" aria-label="Esconder saldos" title="Esconder saldos">
+                        <svg class="eye-open" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                        <svg class="eye-closed" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7c1.8 0 3.4-.5 4.8-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                    </button>
+                </div>
+                <div id="hero-total-brl" class="balance-amount money">R$ 0,00</div>
+                <div id="hero-total-usd" class="balance-sub money">≈ 0 BTC</div>
+                <div id="hero-ref-change" class="chg" hidden></div>
+                <div id="hero-breakdown" class="balance-earning money" hidden></div>
+                <div class="balance-meta">
+                    <button type="button" id="btn-ref-picker" class="ref-chip">Comparando com <strong>Bitcoin</strong> ▾</button>
+                    <div id="hero-quote-status" class="quote-status" role="status">Buscando cotações…</div>
+                </div>
+
+                <div class="primary-actions" role="group" aria-label="Ações principais">
+                    <button type="button" id="btn-action-receive" class="action-btn">
+                        <span class="action-ico receive"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15"/><path d="m6 13 6 6 6-6"/></svg></span>
+                        <span>Receber</span>
+                    </button>
+                    <button type="button" id="btn-action-send" class="action-btn">
+                        <span class="action-ico send"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5"/><path d="m6 11 6-6 6 6"/></svg></span>
+                        <span>Enviar</span>
+                    </button>
+                    <button type="button" id="btn-action-swap" class="action-btn">
+                        <span class="action-ico swap"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 3.5 7.5 7 11"/><path d="M3.5 7.5h13"/><path d="M17 13l3.5 3.5L17 20"/><path d="M20.5 16.5h-13"/></svg></span>
+                        <span>Trocar</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Patrimônio no tempo: entradas, saídas e o valor ao vivo -->
+            <div id="apps-card" class="section-card apps-card"></div>
+
+            <div id="btc-live-card" class="section-card btc-live-card" data-public>
+                <div class="section-head">
+                    <div><h2>Bitcoin agora</h2><strong id="btc-live-price" class="btc-live-price">…</strong> <span id="btc-live-chg" class="chg"></span></div>
+                    <button type="button" id="btn-open-market" class="btn-soft small">Mercado →</button>
+                </div>
+                <div id="btc-live-chart" class="mk-box compact"></div>
+                <small id="btc-live-src" class="muted-sm"></small>
+            </div>
+
+            <div id="home-chart-card" class="section-card chart-card" hidden>
+                <div class="section-head">
+                    <div>
+                        <h2>Seu patrimônio</h2>
+                        <span id="home-chart-summary" class="chg"></span>
+                    </div>
+                    <div class="chip-group" id="home-chart-range" role="group" aria-label="Período">
+                        <button type="button" class="chip" data-range="day">Hoje</button>
+                        <button type="button" class="chip" data-range="7">7 dias</button>
+                        <button type="button" class="chip" data-range="30">30 dias</button>
+                        <button type="button" class="chip active" data-range="all">Tudo</button>
+                    </div>
+                </div>
+                <div id="home-chart" class="home-chart"></div>
+                <div class="chart-legend">
+                    <span><i class="dot in"></i>entrada de dinheiro</span>
+                    <span><i class="dot out"></i>saída</span>
+                    <span id="home-chart-unit" class="muted-sm"></span>
+                </div>
+                <p id="home-chart-status" class="muted-sm"></p>
+                <button type="button" id="btn-open-extrato" class="btn-text small">Ver extrato completo →</button>
+            </div>
+
+            <!-- Primeiros passos (só no começo; some quando tudo estiver feito) -->
+            <div id="getting-started" class="steps-card" hidden></div>
+
+            <div class="section-card">
+                <div class="section-head">
+                    <h2>Suas moedas</h2>
+                    <button type="button" id="btn-add-token" class="btn-text small">+ Adicionar</button>
+                </div>
+                <div id="wallet-assets-list" class="assets-list">
+                    <div class="empty-state">Crie ou abra sua carteira para ver suas moedas aqui.</div>
+                </div>
+                <details class="more-fold" id="assets-options">
+                    <summary>Filtrar por rede ou ver todas as moedas</summary>
+                    <div class="fold-content">
+                        <label class="field-label" for="wallet-chain-filter">Rede (o caminho por onde a moeda viaja)</label>
+                        <select id="wallet-chain-filter" class="field-input" aria-label="Filtrar por rede">
+                            <option value="ALL">Todas as redes</option>
+                        </select>
+                        <label class="toggle-inline"><input type="checkbox" id="wallet-show-zero"> Mostrar também as moedas que eu não tenho</label>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             RENDER (Uniswap V3)
+             ================================================================= -->
+        <section id="tab-panel-earn" class="tab-panel" aria-label="Fundos">
+            <div class="fundos-topo">
+                <div class="intro-head">
+                    <h1>Fundos da Uniswap</h1>
+                    <span id="top-status-pill" class="pill-badge safe">Pronto</span>
+                </div>
+                <p class="muted-sm">Coloque duas moedas num fundo de trocas e receba parte da taxa de cada troca, enquanto o preço ficar dentro da sua faixa. Tudo direto nos contratos oficiais, em 7 redes.</p>
+                <div class="fundos-abas" role="tablist" aria-label="Partes da seção">
+                    <button type="button" role="tab" class="fundos-aba" data-fundos-aba="posicoes" aria-selected="true">Minhas posições</button>
+                    <button type="button" role="tab" class="fundos-aba" data-fundos-aba="piloto" aria-selected="false">Piloto automático</button>
+                    <button type="button" role="tab" class="fundos-aba" data-fundos-aba="calc" aria-selected="false">Calculadora</button>
+                </div>
+            </div>
+
+            <div class="fundos-vista" data-fundos-vista="posicoes" role="tabpanel">
+                <div class="fundos-resumo" id="fundos-resumo" aria-live="polite"></div>
+                <div class="fundos-acoes">
+                    <button type="button" class="fundos-acao principal" id="btn-pools-new"><span aria-hidden="true">＋</span>Nova posição<small>em fundo novo ou que já existe</small></button>
+                    <button type="button" class="fundos-acao" id="btn-fundos-trocar"><span aria-hidden="true">⇄</span>Trocar moedas<small>pela melhor rota</small></button>
+                </div>
+                <div class="section-head"><h2>Suas posições</h2><button type="button" class="btn-text small" id="btn-fundos-atualizar">Atualizar</button></div>
+                <div id="fundos-lista" class="pl-list"><div class="skeleton-row"></div><div class="skeleton-row"></div></div>
+                <div class="net-risk-wrap">
+                    <div class="net-risk young" id="render-network-risk"><span class="net-tag young">Rede jovem · desde 2020</span><span>O Render roda na Polygon, uma rede nova e mais arriscada que Bitcoin e Ethereum. Use só uma parte do seu dinheiro: sua reserva fica melhor em Bitcoin.</span></div>
+                    <button type="button" class="btn-text small" data-explain="render">Como funciona e quais os riscos?</button>
+                </div>
+            </div>
+
+            <div class="fundos-vista" data-fundos-vista="piloto" role="tabpanel" hidden>
+                <p class="muted-sm fundos-explica">O piloto cuida de uma posição POL/USDT na Polygon: você escolhe a faixa no gráfico e ele abre, colhe e muda a faixa quando o preço sai dela.</p>
+
+            <div class="section-card">
+                <div class="section-head stack">
+                    <h2>Preço do POL e sua faixa</h2>
+                    <div class="chip-group" role="group" aria-label="Tempo de cada vela">
+                        <button type="button" class="tf-chip active" data-tf="15m">15 min</button>
+                        <button type="button" class="tf-chip" data-tf="1h">1 h</button>
+                        <button type="button" class="tf-chip" data-tf="4h">4 h</button>
+                    </div>
+                </div>
+                <div id="earn-chart-container" class="chart-box"></div>
+                <p class="chart-hint"><strong>Arraste as alças azuis</strong> para escolher sua faixa. Arraste o gráfico para ver o passado, use dois dedos para aproximar e toque para ver o preço. <button type="button" id="btn-chart-reset-view" class="btn-text small">Ver tudo</button></p>
+
+                <div class="range-editor">
+                    <div class="range-fields">
+                        <label>Mínimo (US$)<input type="text" inputmode="decimal" id="earn-range-min" class="field-input" autocomplete="off"></label>
+                        <label>Máximo (US$)<input type="text" inputmode="decimal" id="earn-range-max" class="field-input" autocomplete="off"></label>
+                    </div>
+                    <div class="chip-group" role="group" aria-label="Atalhos de largura">
+                        <button type="button" class="chip range-chip" data-range-width="3">Estreita<small>±1,5%</small></button>
+                        <button type="button" class="chip range-chip" data-range-width="8">Média<small>±4%</small></button>
+                        <button type="button" class="chip range-chip" data-range-width="20">Larga<small>±10%</small></button>
+                    </div>
+                    <p id="earn-range-mode" class="range-mode">Faixa sugerida pelo app</p>
+                    <button type="button" id="btn-earn-reset-sniper" class="btn-text small" hidden>Voltar para a faixa sugerida</button>
+                    <p class="muted-sm">Faixa estreita rende mais, mas o preço sai dela mais vezes. Faixa larga rende menos e aguenta mais oscilação.</p>
+                </div>
+
+                <div class="stat-row">
+                    <div class="stat"><span>Disponível para render</span><strong id="earn-free-brl" class="money">R$ 0,00</strong></div>
+                    <div class="stat"><span>Ganho estimado</span><strong id="earn-est-rate">R$ 0,0000/min</strong></div>
+                </div>
+                <span id="earn-range-preview" class="sr-only">--</span>
+
+                <button type="button" id="btn-start-autopilot" class="btn-primary">Começar a render</button>
+                <div id="autopilot-feedback" class="feedback-text" role="status"></div>
+                <p class="muted-sm">O app sempre deixa 3 POL na carteira para pagar as taxas da rede.</p>
+
+                <details class="more-fold">
+                    <summary>Ajustes avançados</summary>
+                    <div class="fold-content">
+                        <label class="field-label" for="earn-target-brl-min">Quanto quero ganhar por minuto (R$) — o app ajusta a faixa</label>
+                        <input type="number" id="earn-target-brl-min" class="field-input" placeholder="ex.: 0,05" step="0.001" min="0">
+                    </div>
+                </details>
+            </div>
+            <div class="section-card">
+                <div class="section-head"><h2>Posições do piloto</h2></div>
+                <div id="active-positions-list" class="positions-stack">
+                    <div class="empty-state">Você ainda não está rendendo. Escolha a faixa acima e toque em “Começar a render”.</div>
+                </div>
+                <details class="more-fold">
+                    <summary>Testar uma faixa sem usar dinheiro</summary>
+                    <div class="fold-content">
+                        <div class="sim-grid">
+                            <input type="number" id="sim-min" class="field-input" placeholder="Preço mínimo" step="0.00001">
+                            <input type="number" id="sim-max" class="field-input" placeholder="Preço máximo" step="0.00001">
+                            <input type="text" id="sim-label" class="field-input" placeholder="Nome (ex.: Teste 1)">
+                            <button type="button" id="btn-add-sim" class="btn-soft">Testar</button>
+                        </div>
+                    </div>
+                </details>
+            </div>
+            </div>
+
+            <div class="fundos-vista" data-fundos-vista="calc" role="tabpanel" hidden>
+            <div class="section-card" id="earn-calc">
+                <div class="section-head stack"><h2>Calculadora: quanto preciso para ganhar?</h2></div>
+                <div class="calc-form">
+                    <label class="field-label">Quero ganhar
+                        <span class="calc-inline"><input type="text" inputmode="decimal" id="calc-target" class="field-input" placeholder="R$ 1,00" autocomplete="off">
+                        <select id="calc-period" class="field-input" aria-label="Por período"><option value="min">por minuto</option><option value="hora">por hora</option><option value="dia" selected>por dia</option><option value="mes">por mês</option></select></span>
+                    </label>
+                    <label class="field-label">Tenho para colocar (deixe vazio para usar o que está livre na carteira)
+                        <input type="text" inputmode="decimal" id="calc-have" class="field-input" placeholder="R$ 500,00" autocomplete="off">
+                    </label>
+                </div>
+                <div id="earn-calc-out" aria-live="polite"><p class="muted-sm">Carregando o preço e o movimento do fundo…</p></div>
+            </div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             APRENDER (Duda e Bit)
+             ================================================================= -->
+        <section id="tab-panel-learn" class="tab-panel" aria-label="Aprender">
+            <div class="section-card learn-hero">
+                <div class="learn-guide" id="learn-guide" aria-hidden="false"></div>
+                <h1>Aprender do zero</h1>
+                <p class="muted-sm">Com a Duda e o Bit. Um minutinho por lição, com voz e desenho.</p>
+                <div class="learn-progress" id="learn-progress"></div>
+                <button type="button" class="btn-primary" id="btn-learn-start">▶ Continuar de onde parei</button>
+            </div>
+            <ol class="learn-path" id="learn-path"></ol>
+        </section>
+
+        <!-- =================================================================
+             TROCAR
+             ================================================================= -->
+        <section id="tab-panel-pixswap" class="tab-panel" aria-label="Trocar">
+            <button type="button" class="pixbuy-card" id="btn-buy-pix" aria-label="Comprar cripto com Pix">
+                <span class="pixbuy-art" aria-hidden="true"><span class="pb-pix">PIX</span><span class="pb-arrow">➜</span><span class="pb-coin">₿</span></span>
+                <span class="pixbuy-text"><strong>Comprar com Pix</strong><small id="pixbuy-sub">Em breve: compre cripto só mandando um Pix</small></span>
+                <span class="pixbuy-badge" id="pixbuy-badge">Em breve</span>
+            </button>
+            <div id="subpanel-dex-swap" class="section-card subpanel active">
+                <div class="section-head"><h1>Trocar moedas</h1></div>
+                <p class="muted-sm">Troque uma moeda por outra, ou leve para outra rede. Você vê quanto vai receber antes de confirmar.</p>
+
+                <div class="sx-quick" id="sx-quick" aria-label="Trocas rápidas"></div>
+                <div class="swap-box sx-box">
+                    <div class="sx-head"><span>Você envia</span><span class="sx-net" id="sx-from-net"></span></div>
+                    <div class="swap-main">
+                        <input type="number" id="swap-amount-in" class="swap-amount" value="25" min="0" step="0.01" placeholder="0" inputmode="decimal" aria-label="Quantidade que você envia">
+                        <button type="button" class="sx-pill" id="sx-from-pill" aria-label="Escolher a moeda que você envia"></button>
+                        <select id="swap-from-chain" class="sx-native" aria-label="Rede da moeda que você envia" tabindex="-1"></select>
+                        <select id="swap-from-token" class="sx-native" aria-label="Moeda que você envia" tabindex="-1"></select>
+                    </div>
+                    <div class="sx-foot">
+                        <label class="sx-brl"><span>R$</span><input type="text" id="swap-amount-brl" inputmode="decimal" placeholder="0,00" autocomplete="off" aria-label="Valor em reais que você envia"></label>
+                        <span class="sx-bal">Tem <strong id="swap-from-bal" class="money">0</strong> <button type="button" id="btn-swap-max" class="sx-max">Tudo</button></span>
+                    </div>
+                </div>
+
+                <div class="swap-divider">
+                    <button type="button" id="btn-swap-flip" class="circle-flip-btn" aria-label="Inverter: enviar o que ia receber"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3.5 7.5 7 4l3.5 3.5"/><path d="M17 20V4M13.5 16.5 17 20l3.5-3.5"/></svg></button>
+                </div>
+
+                <div class="swap-box sx-box sx-to">
+                    <div class="sx-head"><span>Você recebe</span><span class="sx-net" id="sx-to-net"></span></div>
+                    <div class="swap-main">
+                        <input type="text" id="swap-amount-out" class="swap-amount" readonly value="0" aria-label="Quantidade que você recebe">
+                        <button type="button" class="sx-pill" id="sx-to-pill" aria-label="Escolher a moeda que você recebe"></button>
+                        <select id="swap-to-chain" class="sx-native" aria-label="Rede da moeda que você recebe" tabindex="-1"></select>
+                        <select id="swap-to-token" class="sx-native" aria-label="Moeda que você recebe" tabindex="-1"></select>
+                    </div>
+                    <div class="sx-foot"><span class="sx-out-brl" id="sx-out-brl"></span><span id="swap-quote-info" class="sx-info">Cotação em tempo real</span></div>
+                </div>
+                <div class="sx-rate-row"><span class="sx-rate" id="sx-rate" hidden></span><span class="sx-fees">✓ Taxas incluídas na conta</span></div>
+
+                <details class="more-fold">
+                    <summary>Conferir os contratos das moedas</summary>
+                    <div id="swap-contracts" class="swap-contracts fold-content"></div>
+                </details>
+
+                <button type="button" id="btn-execute-swap" class="btn-primary sx-go">Revisar troca</button>
+                <div id="swap-feedback" class="feedback-text" role="status"></div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             RESULTADOS
+             ================================================================= -->
+        <section id="tab-panel-audit" class="tab-panel" aria-label="Extrato">
+            <div class="section-card result-card">
+                <div class="section-head">
+                    <h1>Seu resultado</h1>
+                    <span id="audit-trend-pill" class="pill-badge">Sem dados</span>
+                </div>
+                <p class="muted-sm">Desde a sua primeira transação, comparando com <strong id="audit-ref-name">Bitcoin</strong>. <button type="button" class="btn-text small" data-open-ref>Mudar</button></p>
+                <div class="result-hero">
+                    <span>Lucro ou prejuízo</span>
+                    <strong id="audit-kpi-pnl" class="money">—</strong>
+                    <small id="audit-kpi-pnl-brl" class="money"></small>
+                </div>
+                <div class="stat-row three">
+                    <div class="stat"><span>Você colocou</span><strong id="audit-kpi-in" class="money">0</strong></div>
+                    <div class="stat"><span>Você tirou</span><strong id="audit-kpi-out" class="money">0</strong></div>
+                    <div class="stat"><span>Tem hoje</span><strong id="audit-kpi-equity" class="money">0</strong></div>
+                </div>
+                <div id="audit-progress-wrap" class="progress-line-wrap" style="display:none;"><div id="audit-progress-bar" class="progress-line-fill indeterminate"></div></div>
+                <p id="audit-status-text" class="muted-sm" role="status"></p>
+            </div>
+
+            <div class="section-card">
+                <div class="section-head">
+                    <h2>Extrato</h2>
+                    <div class="chip-group">
+                        <button type="button" id="btn-audit-refresh" class="chip">Atualizar</button>
+                        <button type="button" id="btn-export-audit-csv" class="chip">Baixar planilha</button>
+                    </div>
+                </div>
+                <div class="chip-group scroll-x" id="extrato-filters" role="group" aria-label="Filtrar extrato">
+                    <button type="button" class="chip active" data-xf="ALL">Tudo</button>
+                    <button type="button" class="chip" data-xf="IN">Entradas</button>
+                    <button type="button" class="chip" data-xf="OUT">Saídas</button>
+                    <button type="button" class="chip" data-xf="SWAP">Trocas</button>
+                    <button type="button" class="chip" data-xf="RENDER">Render</button>
+                </div>
+                <div id="extrato-list" class="extrato-list">
+                    <div class="empty-state">Abra uma carteira para ver o extrato.</div>
+                </div>
+                <button type="button" id="extrato-more" class="btn-soft full" hidden>Ver mais</button>
+                <p class="muted-sm">Toque em uma linha para ver os detalhes ou mudar como ela entra na conta do lucro.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Navegação na parte de baixo (onde o polegar alcança) -->
+    <nav class="main-nav" aria-label="Navegação principal">
+        <button type="button" class="nav-tab-btn active" data-tab="wallet" aria-selected="true"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></svg><span>Início</span></button>
+        <button type="button" class="nav-tab-btn" data-tab="learn" aria-selected="false"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.5 12 5l10 4.5L12 14z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9.5v5"/></svg><span>Aprender</span></button>
+        <button type="button" class="nav-tab-btn" data-tab="pixswap" aria-selected="false"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 3.5 7.5 7 11"/><path d="M3.5 7.5h13"/><path d="M17 13l3.5 3.5L17 20"/><path d="M20.5 16.5h-13"/></svg><span>Trocar</span></button>
+        <button type="button" class="nav-tab-btn" data-tab="earn" aria-selected="false"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16"/><path d="m5 15 4.5-4.5 3.5 3.5L19.5 7"/><path d="M15 7h4.5v4.5"/></svg><span>Fundos</span></button>
+        <button type="button" class="nav-tab-btn" data-tab="audit" aria-selected="false"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h3"/></svg><span>Extrato</span></button>
+    </nav>
+
+    <!-- =====================================================================
+         MODAL 4: RECIBO HUMANO PRÉ-ASSINATURA EM REAIS (R$)
+         ===================================================================== -->
+    <div id="modal-receipt" class="modal-overlay" role="dialog" aria-modal="true" style="display:none;">
+        <div class="modal-sheet">
+            <div class="modal-top">
+                <h3 id="rcp-title">Confirmar Operação</h3>
+            </div>
+
+            <div class="receipt-summary-box">
+                <div class="rcp-line">
+                    <span>Você envia</span>
+                    <div class="rcp-right">
+                        <strong id="rcp-send-val">--</strong>
+                        <small id="rcp-send-brl">R$ 0,00</small>
+                    </div>
+                </div>
+                <div class="rcp-line">
+                    <span>Você recebe (estimado)</span>
+                    <div class="rcp-right">
+                        <strong id="rcp-recv-val" style="color:var(--green);">--</strong>
+                        <small id="rcp-recv-brl" style="color:var(--green);">R$ 0,00</small>
+                    </div>
+                </div>
+                <div class="rcp-line">
+                    <span>Caminho</span>
+                    <strong id="rcp-route">--</strong>
+                </div>
+                <div class="rcp-line">
+                    <span>Taxa do app</span>
+                    <strong id="rcp-fee" style="color:var(--green);">R$ 0,00</strong>
+                </div>
+                <div class="rcp-line">
+                    <span>Taxa da rede</span>
+                    <strong id="rcp-gas">--</strong>
+                </div>
+                <div class="rcp-line">
+                    <span>Proteção</span>
+                    <strong id="rcp-shield" style="color:var(--accent);">3.0 POL protegidos</strong>
+                </div>
+            </div>
+
+            <div class="slide-lugar" id="rcp-slide"></div>
+            <div class="two-col-inputs">
+                <button type="button" id="btn-rcp-cancel" class="btn-ghost">Cancelar</button>
+                <button type="button" id="btn-rcp-confirm" class="btn-cta-full" hidden>Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Balão de ajuda -->
+    <div id="micro-mentor-popover" class="mentor-popover" role="tooltip">
+        <strong id="mm-head"></strong>
+        <p id="mm-body"></p>
+        <small id="mm-tip"></small>
+    </div>
+
+    <!-- Camada do tutorial, menu e explicações (montada pelo onboarding.js) -->
+    <div id="ob-root"></div>
+</body>
+</html>

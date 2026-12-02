@@ -63,6 +63,10 @@ jobs:
           mkdir -p _site
           cp index.html site.css site.js guia-pool.html guia-pool.js _site/
           cp -r wallet assets _site/
+          # Caixa Forte (desde 02/12/2026 mora aqui): só o site, sem testes, Android, ferramentas e documentos
+          mkdir -p _site/caixa
+          (cd caixa && cp index.html tails.html manifest.json sw.js version.js LICENSE ./*.js ./*.css ../_site/caixa/ && cp -r vendor audio fonts icons ../_site/caixa/)
+          rm -f _site/caixa/package*.json
           rm -f _site/wallet/src/deployments/31337.json
           touch _site/.nojekyll
           # Nova versão do Service Worker a cada publicação: força a atualização em todos os aparelhos.

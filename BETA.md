@@ -11,6 +11,10 @@ Documento vivo: o que já está pronto, o que falta antes de divulgar em grande 
 | Vitrine (anúncios, lojas, sacola, comida com entregador) | ✅ |
 | Pix ⇄ BRLS de pessoa para pessoa | ✅ |
 | Corrida | ❌ Desativada (02/12/2026): sem conferência de CNH, risco jurídico alto |
+| Casa dos apps no Início (lista aberta, "em breve", convite a desenvolvedores) | ✅ |
+| Várias contas da mesma frase | ✅ |
+| App Investir (Meu balanço) e app Entregas (a pé/bicicleta; moto em breve) | ✅ Em revisão |
+| Caixa Forte e APK saindo do xBRL (`caixa/`, APK v0.0.1) | ✅ Código pronto · ⏳ falta a chave de assinatura nos Secrets do xBRL |
 | Pedidos nunca se perdem + tela acesa | ✅ |
 | Endereço e contato vão sozinhos (cifrados) para quem aceitou | ✅ |
 | Nota das avaliações visível (média, quantas, nível) | ✅ |

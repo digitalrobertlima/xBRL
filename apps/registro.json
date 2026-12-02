@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "sobre": "Lista aberta de apps da rede BRLS. Para entrar, siga DESENVOLVEDORES.md e abra um pull request. situacao: ativo | revisao | em-breve | procura-se.",
+  "sobre": "Lista aberta de apps da rede BRLS. Para entrar, siga DESENVOLVEDORES.md e abra um pull request. situacao: ativo | revisao | em-breve | procura-se. Em 'em-breve' e 'procura-se', 'vai' diz o que o app vai fazer e 'falta' o que ainda precisa ser resolvido.",
   "apps": [
     {
       "id": "brls",
@@ -18,20 +18,51 @@
       "situacao": "ativo"
     },
     {
+      "id": "bitcoin",
+      "nome": "Bitcoin",
+      "icone": "₿",
+      "resumo": "A reserva de valor da rede: guarde em Bitcoin o que você não vai gastar agora. Fica na Caixa Forte, com as suas palavras.",
+      "url": "https://digitalrobertlima.github.io/xBRL/caixa/",
+      "origem": "https://digitalrobertlima.github.io",
+      "codigo": "https://github.com/digitalrobertlima/xBRL/tree/main/caixa",
+      "permissoes": [],
+      "situacao": "ativo"
+    },
+    {
       "id": "mensagens",
       "nome": "Mensagens",
       "icone": "💬",
       "resumo": "Conversa cifrada de ponta a ponta, sem número de telefone, e sem internet entre celulares próximos.",
       "codigo": "https://github.com/digitalrobertlima/xBRL/issues",
-      "situacao": "em-breve"
+      "situacao": "em-breve",
+      "vai": [
+        "Conversar com qualquer pessoa da rede, cifrado de ponta a ponta: só quem conversa lê.",
+        "Sem número de telefone e sem cadastro.",
+        "Grupos (família, trabalho, loja e clientes).",
+        "Funcionar sem internet entre celulares perto um do outro (no app Android)."
+      ],
+      "falta": [
+        "Entregar a mensagem sem servidor: na blockchain cada mensagem paga uma taxa e fica guardada para sempre (cifrada).",
+        "Rede sem internet: precisa de Bluetooth e Wi-Fi Direct; o navegador não deixa um celular falar direto com outro.",
+        "Achar um contato sem telefone e sem nome público, sem perder o anonimato."
+      ]
     },
     {
       "id": "mercado",
       "nome": "Mercado",
       "icone": "🛍️",
-      "resumo": "Lojas, comida e entregas da sua cidade, com busca por cidade e bairro.",
+      "resumo": "Lojas, comida e serviços da sua cidade num app só para isso. Hoje já funciona, em versão simples, na Vitrine do BRLS.",
       "codigo": "https://github.com/digitalrobertlima/xBRL/issues",
-      "situacao": "em-breve"
+      "situacao": "em-breve",
+      "vai": [
+        "Achar lojas pela cidade e pelo bairro, por categoria e por nome.",
+        "Pedir comida, mercado e farmácia, com retirada no balcão ou entrega.",
+        "Ver as notas que cada loja recebeu."
+      ],
+      "falta": [
+        "Busca rápida no Brasil inteiro sem servidor: ler todos os anúncios da blockchain fica lento com muitas lojas.",
+        "Fotos leves: guardar foto na blockchain custa caro."
+      ]
     },
     {
       "id": "corrida",
@@ -39,7 +70,17 @@
       "icone": "🚗",
       "resumo": "Corrida de pessoa para pessoa, paga em BRLS. Pausada até haver um jeito de conferir a CNH de quem dirige.",
       "codigo": "https://github.com/digitalrobertlima/brls-corrida",
-      "situacao": "em-breve"
+      "situacao": "em-breve",
+      "vai": [
+        "Pedir corrida de moto ou carro com o preço combinado antes.",
+        "Pagamento guardado no contrato até chegar ao destino.",
+        "Endereço exato cifrado só para o motorista aprovado."
+      ],
+      "falta": [
+        "Conferir a CNH, o documento do carro e o seguro de quem dirige, sem um servidor central (motivo da pausa).",
+        "Segurança de quem anda: compartilhar a corrida e pedir ajuda com o app fechado.",
+        "Regras de cada cidade para transporte por aplicativo."
+      ]
     },
     {
       "id": "investir",
@@ -68,21 +109,44 @@
       "nome": "Vaquinha",
       "icone": "🤝",
       "resumo": "Juntar dinheiro com amigos para uma causa; o dinheiro só sai quando a meta é atingida ou volta para quem deu.",
-      "situacao": "procura-se"
+      "situacao": "procura-se",
+      "vai": [
+        "Juntar dinheiro com amigos para uma causa, com meta e prazo.",
+        "Ninguém mexe no dinheiro até a meta; se não bater, cada um recebe de volta."
+      ],
+      "falta": [
+        "Um contrato novo e auditado para guardar o dinheiro da vaquinha.",
+        "Tela simples para convidar pelo WhatsApp."
+      ]
     },
     {
       "id": "caderninho",
       "nome": "Caderninho do fiado",
       "icone": "📒",
       "resumo": "A loja anota o fiado do cliente, o cliente vê e paga em BRLS quando puder.",
-      "situacao": "procura-se"
+      "situacao": "procura-se",
+      "vai": [
+        "O fiado da loja anotado, com o cliente confirmando cada compra.",
+        "Lembrete de pagamento e quitação em BRLS."
+      ],
+      "falta": [
+        "Guardar as anotações sem servidor e sem expor o cliente.",
+        "Confirmar a compra sem o cliente precisar ter POL."
+      ]
     },
     {
       "id": "dividir-contas",
       "nome": "Dividir contas",
       "icone": "🧾",
       "resumo": "Dividir aluguel, luz e internet da casa; cada um paga a sua parte e todos veem quem já pagou.",
-      "situacao": "procura-se"
+      "situacao": "procura-se",
+      "vai": [
+        "Dividir a conta do bar, da luz ou da viagem.",
+        "Cada um paga a sua parte em BRLS e todo mundo vê quem já pagou."
+      ],
+      "falta": [
+        "Juntar os pagamentos sem um contrato novo, ou com um contrato pequeno e auditado."
+      ]
     }
   ]
 }

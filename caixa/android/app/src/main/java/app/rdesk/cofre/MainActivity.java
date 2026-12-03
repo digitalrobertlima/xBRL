@@ -73,8 +73,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
-        // Nada do cofre aparece em print, gravação de tela ou na miniatura de "recentes"
-        getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
+        // Nada do cofre aparece em print, gravação de tela ou na miniatura de "recentes" (a menos que o dono libere em Privacidade)
+        if (!Pontes.prefs(this).getBoolean("captura_liberada", false)) {
+            getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
+        }
         getWindow().setStatusBarColor(Color.parseColor("#0c0f16"));
         getWindow().setNavigationBarColor(Color.parseColor("#0c0f16"));
 

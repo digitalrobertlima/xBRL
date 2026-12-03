@@ -43,7 +43,7 @@ export class ProvedorRotativo extends E.JsonRpcApiProvider {
   _descansar(url, e, logs) {
     const m = String(e?.message || e);
     // 413 / "range too large" em eth_getLogs: o servidor só não aceita o intervalo; descansa só para logs (1 h)
-    if (logs && /respondeu 413|too large|range|block range|more than|limit exceeded/i.test(m) && !/respondeu (401|403|429)\b/.test(m)) {
+    if (logs && /respondeu (400|413)\b|too large|range|block range|more than|limit exceeded/i.test(m) && !/respondeu (401|403|429)\b/.test(m)) {
       this._descanso.set(url + "|logs", Date.now() + 3600_000);
       this._gravarDescanso();
       return;

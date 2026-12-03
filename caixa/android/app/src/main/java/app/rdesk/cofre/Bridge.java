@@ -159,6 +159,17 @@ final class Bridge {
         });
     }
 
+    /** Capturas de tela: por padrão o app bloqueia print e gravação (FLAG_SECURE). O dono pode liberar em Privacidade, para mandar prints de suporte. */
+    @JavascriptInterface public boolean getCapturaLiberada() { return Pontes.prefs(act).getBoolean("captura_liberada", false); }
+
+    @JavascriptInterface public void setCapturaLiberada(boolean libera) {
+        Pontes.prefs(act).edit().putBoolean("captura_liberada", libera).apply();
+        main.post(() -> {
+            if (libera) act.getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+            else act.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+        });
+    }
+
     /** Mantém a tela acesa (corrida em andamento / motorista online no BRLS). Desliga ao sair do app. */
     @JavascriptInterface public void keepScreenOn(boolean liga) {
         main.post(() -> {

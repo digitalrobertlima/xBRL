@@ -59,6 +59,18 @@
         } catch (e) {}
     }
 
+    // ------------------------------------------------------------------ capturas de tela (só no app Android)
+    function telaHtml() {
+        const liberada = global.RdeskNativeTela.get();
+        return `<div class="an-chains"><b>📸 Capturas de tela</b>
+            <label><input type="checkbox" id="an-captura" ${liberada ? 'checked' : ''}> Permitir print e gravação de tela</label>
+            <small>Desligado por padrão: assim ninguém vê o cofre por print, gravação ou na lista de apps recentes. Ligue só para pedir ajuda e <b>nunca tire print das 12 palavras</b>. Desligue depois.</small>
+        </div>`;
+    }
+    function bindTela(m) {
+        m.querySelector('#an-captura').onchange = (e) => global.RdeskNativeTela.set(e.target.checked);
+    }
+
     // ------------------------------------------------------------------ pontes do Tor (só no app Android)
     const PONTES = [
         ['nenhuma', 'Sem ponte', 'Mais rápido. A operadora vê que você usa Tor, mas não o que faz.'],
@@ -141,6 +153,7 @@
                     <label><input type="checkbox" data-ch="btc" ${s.chains.map(String).includes('btc') ? 'checked' : ''}> Bitcoin</label>
                     ${chains.map((c) => `<label><input type="checkbox" data-ch="${c.id}" ${s.chains.map(String).includes(String(c.id)) ? 'checked' : ''}> ${esc(c.name)}</label>`).join('')}
                 </div>
+                ${global.RdeskNativeTela ? telaHtml() : ''}
                 ${global.RdeskNativeTor ? pontesHtml() : ''}
                 ${global.RdeskNativeBtc && !global.RDESK_TESTE ? luzHtml() : ''}
                 <div class="ag-ok">✅ Sempre ligado, em qualquer modo: sem cadastro, sem rastreador, sem fontes do Google, nenhum servidor sabe que o pedido veio deste app, endereço Bitcoin novo a cada recebimento, cotação de troca com endereço neutro até você confirmar, e a voz da Duda nunca vai para a nuvem.</div>
@@ -156,6 +169,7 @@
         m.addEventListener('click', (e) => { if (e.target === m) close(); });
         const save = () => set($('#anon-on', m).checked, [...m.querySelectorAll('[data-ch]:checked')].map((x) => (x.dataset.ch === 'btc' ? 'btc' : Number(x.dataset.ch))));
         $('#anon-on', m).onchange = save;
+        if (global.RdeskNativeTela) bindTela(m);
         if (global.RdeskNativeTor) bindPontes(m);
         if (global.RdeskNativeBtc) bindLuz(m);
         m.querySelectorAll('[data-ch]').forEach((x) => { x.onchange = save; });

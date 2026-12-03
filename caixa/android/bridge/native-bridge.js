@@ -186,6 +186,12 @@
         forget: () => { try { N.bioForget(); } catch (e) { /* ok */ } }
     };
 
+    // Capturas de tela (print e gravação): bloqueadas por padrão
+    global.RdeskNativeTela = {
+        get: () => { try { return !!N.getCapturaLiberada(); } catch (e) { return false; } },
+        set: (libera) => N.setCapturaLiberada(!!libera)
+    };
+
     // Ponte do Tor (Snowflake, obfs4 ou as suas): trocar religa o Tor
     global.RdeskNativeTor = {
         get: () => JSON.parse(N.getBridge()),

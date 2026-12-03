@@ -3077,6 +3077,7 @@ body.modo-teste .ob-menu [data-m="pix"], body.modo-teste .ob-menu [data-m="rende
 .app-frame-bar strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
 .app-frame-voltar { border: 0; background: none; color: inherit; font-weight: 700; font-size: 15px; padding: 8px; cursor: pointer; }
 .app-frame-conta { font-family: ui-monospace, monospace; font-size: 12px; opacity: .7; }
+.app-frame-diag { font-size: 11px; opacity: .6; margin-left: 8px; cursor: pointer; }
 .app-frame { flex: 1; width: 100%; border: 0; background: #0A2118; }
 body.app-frame-aberto { overflow: hidden; }
 .app-confirm { z-index: 950; }

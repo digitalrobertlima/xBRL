@@ -211,6 +211,7 @@
                 <button type="button" class="app-frame-voltar" aria-label="Fechar o app">← Voltar</button>
                 <strong>${app.icone} ${esc(app.nome)}</strong>
                 <span class="app-frame-conta">${esc(curto(w.address))}</span>
+                <span class="app-frame-diag" aria-live="off"></span>
             </div>
             <iframe class="app-frame" title="${esc(app.nome)}" src="${esc(app.url)}?via=caixaforte${NATIVO() ? '&tor=ponte' : ''}${esc(extra)}" allow="camera; clipboard-read; clipboard-write; web-share; geolocation; screen-wake-lock" referrerpolicy="no-referrer"></iframe>`;
         document.body.appendChild(overlay);
@@ -218,15 +219,30 @@
         const iframe = overlay.querySelector('iframe');
         overlay.querySelector('.app-frame-voltar').addEventListener('click', fechar);
 
+        // Diagnóstico visível: quando um app "só carrega", mostra se a janela falou com a Caixa Forte e como a rede respondeu.
+        const diag = { ola: 0, pedidos: 0, respostas: 0, falhas: 0, ultima: '' };
+        const rotuloDiag = overlay.querySelector('.app-frame-diag');
+        const mostrarDiag = () => {
+            if (!rotuloDiag) return;
+            rotuloDiag.textContent = diag.ola ? `rede ${diag.respostas}/${diag.pedidos}${diag.falhas ? ` · ${diag.falhas} falhas` : ''}` : 'ligando…';
+            rotuloDiag.title = diag.ultima ? `Última falha: ${diag.ultima}` : '';
+        };
+        mostrarDiag();
+        rotuloDiag?.addEventListener('click', () => avisar(diag.ultima ? `Última falha — ${diag.ultima}` : `Janela ligada: ${diag.pedidos} pedidos, ${diag.respostas} respostas.`));
         const enviar = (msg) => iframe.contentWindow?.postMessage({ brls: 1, ...msg }, app.origem);
         const ouvir = (ev) => {
             if (!aberto || ev.source !== iframe.contentWindow || ev.origin !== app.origem) return;
             const d = ev.data;
             if (!d || d.brls !== 1) return;
-            if (d.tipo === 'ola') enviar({ tipo: 'ponte', endereco: W().address, chainId: app.chainId, nome: 'Caixa Forte', rede: NATIVO() });
+            if (d.tipo === 'ola') { diag.ola++; enviar({ tipo: 'ponte', endereco: W().address, chainId: app.chainId, nome: 'Caixa Forte', rede: NATIVO() }); mostrarDiag(); }
             if (d.tipo === 'rede' && NATIVO()) {
+                diag.pedidos++;
+                mostrarDiag();
                 rede(d).then((r) => {
                     if (aberto?.iframe !== iframe) return;
+                    diag.respostas++;
+                    if (r.erro || r.status >= 400) { diag.falhas++; try { diag.ultima = `${new URL(d.url).host}: ${r.erro || r.status}`; } catch (e) { diag.ultima = String(r.erro || r.status); } }
+                    mostrarDiag();
                     if (!r.erro && r.status === 200) aberto.redeOk++;
                     enviar({ tipo: 'rede-resposta', id: d.id, ...r });
                 });

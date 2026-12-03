@@ -89,7 +89,36 @@ public final class TorManager {
         Thread poll = new Thread(this::pollBootstrap, "tor-progresso");
         poll.setDaemon(true);
         poll.start();
+        Thread vigia = new Thread(this::vigiaPorta, "tor-vigia");
+        vigia.setDaemon(true);
+        vigia.start();
         launch();
+    }
+
+    private volatile long ultimoReinicio = 0;
+
+    /** Chamado quando uma conexão com a porta do Tor foi recusada: o Tor morreu (o Android pode matar o processo). */
+    void portaRecusada() {
+        if (SEM_TOR || stopping || !isOn()) return;
+        long agora = System.currentTimeMillis();
+        if (agora - ultimoReinicio < 30_000) return;
+        ultimoReinicio = agora;
+        restart();
+    }
+
+    /** A cada 8 s confere se a porta do Tor ainda atende; se não atende duas vezes seguidas, religa o Tor. */
+    private void vigiaPorta() {
+        int falhas = 0;
+        while (true) {
+            try { Thread.sleep(8000); } catch (InterruptedException e) { return; }
+            if (stopping || !isOn()) { falhas = 0; continue; }
+            try (java.net.Socket sk = new java.net.Socket()) {
+                sk.connect(new java.net.InetSocketAddress("127.0.0.1", ports[0]), 1500);
+                falhas = 0;
+            } catch (IOException e) {
+                if (++falhas >= 2) { falhas = 0; portaRecusada(); }
+            }
+        }
     }
 
     /** Escreve o torrc (com a ponte escolhida) e liga o Tor. */
@@ -173,8 +202,9 @@ public final class TorManager {
     private void pollBootstrap() {
         Pattern pp = Pattern.compile("PROGRESS=(\\d+)");
         Pattern ps = Pattern.compile("SUMMARY=\"([^\"]*)\"");
-        while (!stopping) {
+        while (true) {
             try { Thread.sleep(700); } catch (InterruptedException e) { return; }
+            if (stopping) continue;
             TorService s = service;
             if (s == null || s.getTorControlConnection() == null) continue;
             String info = s.getInfo("status/bootstrap-phase");

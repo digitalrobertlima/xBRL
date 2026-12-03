@@ -148,6 +148,7 @@ public final class TorNet {
             }
         } catch (Exception e) {
             String m = e.getMessage();
+            if (!TorManager.SEM_TOR && m != null && m.contains("ECONNREFUSED")) tor.portaRecusada();
             return error((TorManager.SEM_TOR ? "Falha na rede" : "Falha pela rede Tor") + (m == null ? "" : ": " + m));
         }
     }

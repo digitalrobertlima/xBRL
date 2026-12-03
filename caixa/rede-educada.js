@@ -26,10 +26,10 @@
     { nome: "rotas", re: /(^|\.)router\.project-osrm\.org$/, porMin: 6, rajada: 3, cacheGet: 3_600_000 },
     { nome: "mapa", re: /(^|\.)tile\.openstreetmap\.org$/, porMin: 240, rajada: 80 },
     { nome: "precos", re: /coingecko|llama\.fi|binance\.com|geckoterminal|awesomeapi|coinbase|kraken|cryptocompare/, porMin: 6, rajada: 4, cacheGet: 45_000 },
-    { nome: "explorador", re: /(^|\.)blockscout\.com$/, porMin: 30, rajada: 15, cacheGet: 30_000 },
+    { nome: "explorador", re: /(^|\.)blockscout\.com$/, porMin: 90, rajada: 30, cacheGet: 30_000 },
     { nome: "bancocentral", re: /(^|\.)olinda\.bcb\.gov\.br$/, porMin: 6, rajada: 3, cacheGet: 600_000 },
     { nome: "bitcoin", re: /mempool\.|blockstream\.info|blockchair|insight\.dash|bitcoin-austria/, porMin: 10, rajada: 6, cacheGet: 20_000 },
-    { nome: "rpc", re: /./, porMin: 90, rajada: 40, rpc: true },
+    { nome: "rpc", re: /./, porMin: 240, rajada: 60, rpc: true },
   ];
   // Leituras da blockchain que podem repetir a última resposta por um instante
   const CACHE_RPC = { eth_chainId: 3_600_000, net_version: 3_600_000, eth_blockNumber: 2_000, eth_gasPrice: 10_000, eth_getBalance: 1_500, eth_call: 1_500, eth_getCode: 600_000 };

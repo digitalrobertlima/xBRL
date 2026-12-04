@@ -119,6 +119,7 @@ public class MainActivity extends Activity {
         tor = new TorManager(this, st -> { if (bridge != null) bridge.pushTorState(st); });
         TorNet net = new TorNet(tor);
         bridge = new Bridge(this, web, tor, net);
+        Atualizador.iniciar(this, tor, net);
         web.addJavascriptInterface(bridge, "RdeskNative");
         web.setWebViewClient(new Client());
         web.setWebChromeClient(new Chrome());
@@ -310,6 +311,14 @@ public class MainActivity extends Activity {
     // Com o plantão do BRLS ligado (corrida/pedidos), o WebView continua rodando em segundo plano.
     @Override protected void onPause() { super.onPause(); if (!PlantaoService.ativo) web.onPause(); }
     @Override protected void onResume() { super.onResume(); web.onResume(); }
+
+    // Saiu do app com uma versão nova pronta e o Android deixa atualizar sem perguntar: instala agora
+    // (nunca no meio do uso, nem com corrida/pedidos em andamento).
+    @Override protected void onStop() {
+        super.onStop();
+        Atualizador a = Atualizador.atual();
+        if (a != null && a.pronto() && a.silencioso() && !PlantaoService.ativo && !isChangingConfigurations()) a.instalar(null);
+    }
 
     @Override
     protected void onDestroy() {

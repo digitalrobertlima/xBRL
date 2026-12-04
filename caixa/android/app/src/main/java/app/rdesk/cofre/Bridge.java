@@ -107,6 +107,13 @@ final class Bridge {
 
     @JavascriptInterface public int versionCode() { return BuildConfig.VERSION_CODE; }
 
+    // ------------------------------------------------ atualização do app (a página só diz QUAL versão; o endereço é montado no Android)
+    private Atualizador atualizador() { return Atualizador.iniciar(act, tor, net); }
+    @JavascriptInterface public String atualizacaoEstado() { return atualizador().estado().toString(); }
+    @JavascriptInterface public boolean redeLimitada() { return atualizador().redeLimitada(); }
+    @JavascriptInterface public void atualizacaoBaixar(String tag) { atualizador().baixar(tag); }
+    @JavascriptInterface public void atualizacaoInstalar() { main.post(() -> atualizador().instalar(act)); }
+
     @JavascriptInterface public void copy(String text) {
         main.post(() -> {
             ClipboardManager cm = (ClipboardManager) act.getSystemService(Context.CLIPBOARD_SERVICE);

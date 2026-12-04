@@ -73,6 +73,11 @@ public final class TorNet {
         }
     }
 
+    /** Cliente para baixar arquivo grande (atualização do app): mesmo caminho do Tor, prazo bem maior. */
+    OkHttpClient clienteDownload() {
+        return client(0).newBuilder().callTimeout(30, TimeUnit.MINUTES).readTimeout(120, TimeUnit.SECONDS).build();
+    }
+
     public void request(String json, Done cb) {
         pool.execute(() -> cb.done(run(json)));
     }

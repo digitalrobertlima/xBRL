@@ -400,14 +400,58 @@
                 if (code > cur && (!best || code > best.code)) best = { code, tag: rel.tag_name, url: rel.html_url };
             }
             if (!best) return;
-            const bar = document.createElement('button');
-            bar.type = 'button';
-            bar.style.cssText = 'position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:2147483001;background:#14351f;color:#d7ffe2;' +
-                'border:1px solid #2fbf6a;border-radius:14px;padding:12px;font:600 14px system-ui,sans-serif;text-align:left';
-            bar.textContent = `⬆️ Nova versão do app (${best.tag.replace('android-', '')}). Toque para copiar o link de download.`;
-            bar.onclick = () => { N.copy(best.url); bar.textContent = '✅ Link copiado. Abra no navegador (de preferência o Tor Browser).'; setTimeout(() => bar.remove(), 6000); };
-            document.body.appendChild(bar);
+            if (typeof N.atualizacaoEstado !== 'function') return;
+            atualizar(best.tag);
         } catch (e) { /* sem novidade */ }
+    }
+    // O app se atualiza sozinho (decisão do dono, 04/12/2026): baixa pelo Tor (no Wi-Fi sem perguntar; no 4G/5G
+    // só com um toque), confere SHA-256 e a chave, e instala. A partir do Android 12, depois da primeira vez,
+    // a versão nova entra sozinha quando a pessoa sai do app (nunca no meio do uso nem com corrida/pedidos).
+    function atualizar(tag) {
+        const est = () => { try { return JSON.parse(N.atualizacaoEstado()); } catch (e) { return { estado: 'erro', erro: '' }; } };
+        const ver = tag.replace('android-', '');
+        const mb = (x) => (x / 1048576).toFixed(0);
+        let fechada = false, viu = false;
+        const bar = document.createElement('div');
+        bar.setAttribute('role', 'status');
+        bar.style.cssText = 'position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:2147483001;background:#14351f;color:#d7ffe2;' +
+            'border:1px solid #2fbf6a;border-radius:14px;padding:12px 40px 12px 12px;font:600 14px system-ui,sans-serif;text-align:left;display:none';
+        const txt = document.createElement('button');
+        txt.type = 'button';
+        txt.style.cssText = 'all:unset;display:block;width:100%;cursor:pointer;line-height:1.35';
+        const x = document.createElement('button');
+        x.type = 'button';
+        x.setAttribute('aria-label', 'Esconder');
+        x.textContent = '✕';
+        x.style.cssText = 'all:unset;position:absolute;right:8px;top:6px;padding:6px 8px;font-size:16px;cursor:pointer';
+        x.onclick = () => { fechada = true; bar.style.display = 'none'; };
+        bar.append(txt, x);
+        document.body.appendChild(bar);
+        const mostrar = (t) => { txt.textContent = t; if (!fechada) bar.style.display = 'block'; };
+        txt.onclick = () => {
+            const s = est();
+            viu = true;
+            if (s.estado === 'pronto') { N.atualizacaoInstalar(); mostrar('⏳ Abrindo o instalador do Android…'); }
+            else if (s.estado === 'parado' || s.estado === 'erro') N.atualizacaoBaixar(tag);
+            setTimeout(tick, 300);
+        };
+        if (!N.redeLimitada()) N.atualizacaoBaixar(tag);
+        function tick() {
+            const s = est();
+            const fim = s.estado === 'pronto' || s.estado === 'erro' || s.estado === 'parado';
+            if (s.estado === 'parado') mostrar(`⬆️ Nova versão do app (${ver}, uns 30 MB). Toque para baixar pelo Tor.`);
+            else if (s.estado === 'baixando') {
+                // Baixando sozinho no Wi-Fi: não atrapalha a tela; só mostra se a pessoa pediu
+                if (viu) mostrar(`⬇️ Baixando ${ver} pelo Tor… ${s.total > 0 ? Math.floor((100 * s.baixado) / s.total) + '% (' + mb(s.baixado) + ' de ' + mb(s.total) + ' MB)' : mb(s.baixado) + ' MB'}`);
+            } else if (s.estado === 'conferindo') { if (viu) mostrar('🔎 Conferindo se o arquivo é original…'); }
+            else if (s.estado === 'pronto') mostrar(s.erro ? `⬆️ ${s.erro}` : s.silencioso
+                ? `✅ ${ver} pronta. Ela entra sozinha quando você sair do app, ou toque para atualizar agora.`
+                : `✅ ${ver} pronta e conferida. Toque para atualizar (o app fecha e abre de novo).`);
+            else if (s.estado === 'instalando') mostrar('⏳ Instalando a versão nova…');
+            else if (s.estado === 'erro') mostrar(`⚠️ Não deu para baixar ${ver}: ${s.erro || 'falha na rede'}. Toque para tentar de novo.`);
+            setTimeout(tick, fim ? 4000 : 1000);
+        }
+        tick();
     }
     global.addEventListener('rdesk:tor', (ev) => {
         if (ev.detail && ev.detail.state === 'on' && !checkUpdate.done) { checkUpdate.done = true; setTimeout(checkUpdate, 8000); }

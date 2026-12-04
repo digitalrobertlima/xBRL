@@ -113,6 +113,7 @@ export class EscrowClient {
     this.iface = this.contrato.interface;
     this.chaveCache = `xbrl.escrow.${chainId}.${endereco.toLowerCase()}`;
     this.passo = 5_000;
+    this._lidos = 0;
     this.cache = this._lerCache();
   }
 
@@ -166,6 +167,8 @@ export class EscrowClient {
       }
       this.cache.ultimoBloco = ate;
       de = ate + 1;
+      // Guarda o progresso de vez em quando: pelo Tor a primeira leitura demora, e sair da tela não perde o que já leu
+      if (++this._lidos % 5 === 0) this._gravarCache();
       if (this.passo < 50_000 && logs.length < 500) this.passo = Math.floor(this.passo * 1.5);
       aoProgredir?.({ bloco: ate, atual });
     }

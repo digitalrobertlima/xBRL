@@ -63,8 +63,9 @@ try {
     await page.fill('#swap-amount-brl', '54');
     const inAmt = parseFloat(await page.inputValue('#swap-amount-in'));
     check('trocar: digitar R$ 54 vira a quantidade de USDT', near(inAmt, 54 / (px.usdt * px.fx), 1e-5), String(inAmt));
-    await waitFn(page, () => /Uniswap/.test(document.getElementById('swap-quote-info').textContent), null, { timeout: 20000 });
-    check('trocar: cota a partir do valor em reais', parseFloat((await page.inputValue('#swap-amount-out')).replace(/\./g, '').replace(',', '.')) > 0);
+    // a tela agora abre em POL → BRLS: espera a cotação NOVA (USDT → POL), não a mensagem velha do par anterior
+    await waitFn(page, () => /Uniswap/.test(document.getElementById('swap-quote-info').textContent) && parseFloat(String(document.getElementById('swap-amount-out').value).replace(/\./g, '').replace(',', '.')) > 0, null, { timeout: 25000 });
+    check('trocar: cota a partir do valor em reais', parseFloat((await page.inputValue('#swap-amount-out')).replace(/\./g, '').replace(',', '.')) > 0, (await page.inputValue('#swap-amount-out')) + ' / ' + (await page.innerText('#swap-quote-info')));
     await page.fill('#swap-amount-in', '20');
     await page.locator('#swap-amount-in').dispatchEvent('input');
     check('trocar: digitar a quantidade atualiza os reais', (await page.inputValue('#swap-amount-brl')) === (20 * px.usdt * px.fx).toFixed(2).replace('.', ','), await page.inputValue('#swap-amount-brl'));

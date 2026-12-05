@@ -13,12 +13,12 @@
 
     // Grupos, na ordem que o brasileiro precisa: real primeiro, Bitcoin, dólar, o resto
     const GROUPS = [
-        { key: 'brl', title: '🇧🇷 Reais digitais', hint: 'Valem R$ 1 cada. Bom pra guardar e mandar reais.' },
+        { key: 'brl', title: '🇧🇷 Reais digitais', hint: 'Valem R$ 1 cada. O BRLS (Real Soberano) vem primeiro: é a moeda da rede BRLS.' },
         { key: 'btc', title: '₿ Bitcoin', hint: 'A reserva de valor do seu cofre.' },
         { key: 'usd', title: '💵 Dólar digital', hint: 'Valem US$ 1 cada.' },
         { key: 'net', title: '⛽ Moedas das redes', hint: 'Pagam as taxas de cada rede. O preço sobe e desce.' }
     ];
-    const ISSUER = { BRZ: 'Transfero', BRLA: 'Avenia', USDT: 'Tether', USDC: 'Circle', WBTC: 'token que representa Bitcoin' };
+    const ISSUER = { BRLS: 'Real Soberano', WPOL: 'POL embrulhado', BRZ: 'Transfero', BRLA: 'Avenia', USDT: 'Tether', USDC: 'Circle', WBTC: 'token que representa Bitcoin' };
     const groupOf = (t, chain) => {
         if (chain === 'btc' || t.priceKey === 'BTC') return 'btc';
         if (t.priceKey === 'BRL') return 'brl';
@@ -28,6 +28,7 @@
     // As principais: as maiores por valor de mercado que este cofre guarda de verdade, uma linha por moeda,
     // já na rede mais barata e usada. Ordem: valor de mercado (Bitcoin tem cerca de 60% de todo o mercado).
     const MAIN = [
+        { chain: '137', sym: 'BRLS', title: 'Real Soberano', sub: 'BRLS • a moeda da rede BRLS' },
         { chain: 'btc', sym: 'BTC', title: 'Bitcoin', sub: 'a maior de todas • o seu cofre' },
         { chain: '1', sym: 'ETH', title: 'Ethereum', sub: 'a 2ª maior' },
         { chain: '137', sym: 'USDT', title: 'Dólar digital', sub: 'USDT • Tether • o mais usado' },
@@ -35,13 +36,15 @@
         { chain: '137', sym: 'USDC', title: 'Dólar digital', sub: 'USDC • Circle' },
         { chain: '137', sym: 'BRZ', title: 'Real digital', sub: 'BRZ • Transfero' },
         { chain: '137', sym: 'BRLA', title: 'Real digital', sub: 'BRLA • Avenia' },
-        { chain: '137', sym: 'POL', title: 'POL', sub: 'paga as taxas da Polygon' }
+        { chain: '137', sym: 'POL', title: 'POL', sub: 'paga as taxas da Polygon' },
+        { chain: '137', sym: 'WPOL', title: 'POL embrulhado', sub: 'WPOL • vale 1 POL; também dá para trocar' }
     ];
     const chainName = (c) => (c === 'btc' ? 'Bitcoin' : (REG().getChain(Number(c))?.name || String(c)));
 
     function allOptions() {
         const out = [];
-        const add = (chain, t) => { if (/^W(POL|ETH)$/.test(t.symbol)) return; out.push({ chain: String(chain), sym: t.symbol, name: t.name, group: groupOf(t, chain) }); };
+        // WPOL sempre aparece (quem tem WPOL precisa poder trocar); WETH só com saldo
+        const add = (chain, t) => { if (t.symbol === 'WETH' && !balanceOf(chain, 'WETH')) return; out.push({ chain: String(chain), sym: t.symbol, name: t.name, group: groupOf(t, chain) }); };
         add('btc', { symbol: 'BTC', name: 'Bitcoin nativo', priceKey: 'BTC' });
         REG().CHAINS.forEach((c) => REG().getTokens(c.id).forEach((t) => add(c.id, t)));
         return out;
@@ -148,7 +151,7 @@
             list.innerHTML = GROUPS.map((g) => {
                 const rows = opts.filter((o) => o.group === g.key && (!nq || `${o.sym} ${o.name} ${chainName(o.chain)} ${ISSUER[o.sym] || ''} ${words[g.key]}`.toLowerCase().includes(nq)));
                 if (!rows.length) return '';
-                rows.sort((a, b) => (balanceOf(b.chain, b.sym) > 0) - (balanceOf(a.chain, a.sym) > 0));
+                rows.sort((a, b) => ((b.sym === 'BRLS') - (a.sym === 'BRLS')) || ((balanceOf(b.chain, b.sym) > 0) - (balanceOf(a.chain, a.sym) > 0)));
                 return `<div class="sx-group"><div class="sx-gtitle">${g.title}<small>${g.hint}</small></div>${rows.map((o) => rowHtml(o, o.sym, [ISSUER[o.sym], chainName(o.chain)].filter(Boolean).join(' • '))).join('')}</div>`;
             }).join('') || '<p class="sx-empty">Nada encontrado.</p>';
         };
@@ -169,13 +172,30 @@
     const onEsc = (e) => { if (e.key === 'Escape') close(); };
     function close() { document.getElementById('sx-picker')?.remove(); document.removeEventListener('keydown', onEsc); }
 
-    // Atalhos de troca: o que o brasileiro mais faz
+    // Atalhos de troca: o que o brasileiro mais faz (BRLS em primeiro)
+    const PADRAO_REAIS = 5;
     const QUICK = [
-        { label: '🇧🇷 Reais → ₿ Bitcoin', from: ['137', 'BRZ'], to: ['btc', 'BTC'] },
-        { label: '₿ Bitcoin → 🇧🇷 Reais', from: ['btc', 'BTC'], to: ['137', 'BRZ'] },
-        { label: '💵 Dólar → 🇧🇷 Reais', from: ['137', 'USDT'], to: ['137', 'BRZ'] },
-        { label: '🇧🇷 BRZ ⇄ BRLA', from: ['137', 'BRZ'], to: ['137', 'BRLA'] }
+        { label: '⛽ POL → BRLS (R$ 5)', from: ['137', 'POL'], to: ['137', 'BRLS'], reais: PADRAO_REAIS },
+        { label: '🇧🇷 BRLS → POL', from: ['137', 'BRLS'], to: ['137', 'POL'] },
+        { label: 'WPOL → BRLS', from: ['137', 'WPOL'], to: ['137', 'BRLS'] },
+        { label: '🇧🇷 BRLS → ₿ Bitcoin', from: ['137', 'BRLS'], to: ['btc', 'BTC'] },
+        { label: '₿ Bitcoin → 🇧🇷 BRLS', from: ['btc', 'BTC'], to: ['137', 'BRLS'] },
+        { label: '💵 Dólar → 🇧🇷 BRLS', from: ['137', 'USDT'], to: ['137', 'BRLS'] }
     ];
+
+    // Valor inicial travado em reais: a troca começa com R$ 5 de POL → BRLS.
+    // Os preços chegam depois da tela: guarda o pedido e tenta de novo até a quantidade sair.
+    let pendente = null, meu = false; // meu = o evento de digitação é deste código, não da pessoa
+    function aplicarReais(v) { pendente = v; tentarReais(); }
+    function tentarReais() {
+        if (pendente == null) return;
+        const brl = $('swap-amount-brl'), qtd = $('swap-amount-in');
+        if (!brl || !qtd || !(W()?.getPrices?.().USD_BRL > 0)) return;
+        brl.value = pendente.toFixed(2).replace('.', ',');
+        meu = true;
+        try { brl.dispatchEvent(new Event('input', { bubbles: true })); } finally { meu = false; }
+        if (parseFloat(qtd.value) > 0) pendente = null;
+    }
 
     function init() {
         if (!$('swap-from-token') || !REG()) return;
@@ -197,17 +217,21 @@
                 const q = QUICK[Number(b.dataset.q)];
                 choose('from', ...q.from);
                 choose('to', ...q.to);
+                if (q.reais) aplicarReais(q.reais);
             });
         }
         // A cotação muda o campo "recebe" por código: observa para atualizar a linha de câmbio
         const out = $('swap-amount-out');
         if (out) {
             let last = '';
-            setInterval(() => { const v = `${out.value}|${$('swap-amount-in')?.value}`; if (v !== last) { last = v; rateLine(); } }, 400);
+            setInterval(() => { tentarReais(); const v = `${out.value}|${$('swap-amount-in')?.value}`; if (v !== last) { last = v; rateLine(); } }, 400);
         }
         global.addEventListener('rdesk:walletChanged', () => setTimeout(paint, 0));
-        global.addEventListener('rdesk:pricesUpdated', () => setTimeout(rateLine, 0));
+        global.addEventListener('rdesk:pricesUpdated', () => setTimeout(() => { tentarReais(); rateLine(); }, 0));
+        // A pessoa digitou o próprio valor: para de mexer
+        ['swap-amount-in', 'swap-amount-brl'].forEach((id) => $(id)?.addEventListener('input', () => { if (!meu) pendente = null; }));
         paint();
+        if ($('swap-from-token').value === 'POL' && $('swap-to-token').value === 'BRLS') aplicarReais(PADRAO_REAIS);
     }
 
     global.RdeskSwapPicker = { init, paint, openPicker, close };

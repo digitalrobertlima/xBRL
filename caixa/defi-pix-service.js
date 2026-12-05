@@ -1187,7 +1187,7 @@
             [e.fc, e.tc].forEach((sel) => sel.replaceChildren(new Option('Bitcoin', 'btc'), ...REG.CHAINS.map((c) => new Option(c.name, String(c.id)))));
             e.fc.value = '137'; e.tc.value = '137';
             fillTokenSelect(e.ft, 137, 'POL');
-            fillTokenSelect(e.tt, 137, 'USDT');
+            fillTokenSelect(e.tt, 137, 'BRLS'); // começa em POL → BRLS
         } else {
             fillTokenSelect(e.ft, chainOfValue(e.fc.value), e.ft.value);
             fillTokenSelect(e.tt, chainOfValue(e.tc.value), e.tt.value);

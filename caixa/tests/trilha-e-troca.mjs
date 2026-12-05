@@ -53,7 +53,7 @@ try {
     await page.click('#sx-to-pill');
     await page.waitForSelector('#sx-picker .sx-row');
     const main = await page.$$eval('#sx-picker .sx-row b', (els) => els.map((e) => e.textContent.trim()));
-    check('lista começa só com as principais, Bitcoin primeiro', main[0] === 'Bitcoin' && main.length === 8 && main.includes('Real digital'), main.join(' | '));
+    check('lista começa só com as principais, BRLS primeiro e WPOL presente', main[0] === 'Real Soberano' && main[1] === 'Bitcoin' && main.length === 10 && main.includes('Real digital') && main.includes('POL embrulhado'), main.join(' | '));
     await page.click('#sx-more');
     const groups = await page.$$eval('#sx-picker .sx-gtitle', (els) => els.map((e) => e.firstChild.textContent.trim()));
     check('"todas as redes": começa pelos reais digitais', /Reais digitais/.test(groups[0]) && groups.length === 4, groups.join(' | '));
@@ -67,9 +67,13 @@ try {
     await page.click('#btn-swap-flip');
     await page.waitForTimeout(200);
     check('inverter também vira os botões', /BRZ/.test(await page.innerText('#sx-from-pill')) && /POL/.test(await page.innerText('#sx-to-pill')));
-    await page.click('.sx-chip[data-q="1"]');
-    check('atalho "Bitcoin → Reais" monta a troca', (await page.inputValue('#swap-from-chain')) === 'btc' && (await page.inputValue('#swap-to-token')) === 'BRZ');
+    await page.click('.sx-chip[data-q="4"]');
+    check('atalho "Bitcoin → BRLS" monta a troca', (await page.inputValue('#swap-from-chain')) === 'btc' && (await page.inputValue('#swap-to-token')) === 'BRLS');
     await page.click('.sx-chip[data-q="2"]');
+    check('atalho "WPOL → BRLS" monta a troca (WPOL pode ser trocado)', (await page.inputValue('#swap-from-token')) === 'WPOL' && (await page.inputValue('#swap-to-token')) === 'BRLS');
+    await page.click('.sx-chip[data-q="0"]');
+    await waitFn(page, () => parseFloat(document.getElementById('swap-amount-in').value) > 0, null, { timeout: 10000 }).catch(() => {});
+    check('atalho "POL → BRLS" trava o valor em R$ 5,00', (await page.inputValue('#swap-from-token')) === 'POL' && (await page.inputValue('#swap-amount-brl')) === '5,00', await page.inputValue('#swap-amount-brl'));
     await page.fill('#swap-amount-in', '10');
     await page.dispatchEvent('#swap-amount-in', 'input');
     await waitFn(page, () => !document.getElementById('sx-rate').hidden || /liquidez|rota|--/i.test(document.getElementById('swap-quote-info').textContent), null, { timeout: 20000 }).catch(() => {});

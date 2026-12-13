@@ -18,6 +18,7 @@ Quem avisa de forma responsável tem o crédito público do achado, se quiser.
 - Se for real, seguimos o plano de [MIGRACAO.md](MIGRACAO.md): pausar a emissão (único poder do dono),
   publicar contratos novos e levar todo mundo para eles pelo resgate, com aviso público e números.
 - Os contratos não têm proxy: a correção é sempre um **contrato novo**, com endereço novo.
+- O caminho pós-quântico (o que seria atingido e o plano) está em [MIGRACAO.md](MIGRACAO.md), seção 7.
 
 ## O que vale como falha
 

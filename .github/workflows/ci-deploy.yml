@@ -44,6 +44,9 @@ jobs:
       - name: Sintaxe dos módulos da carteira
         run: for f in wallet/src/*.js wallet/sw.js; do node --input-type=module --check < "$f"; done
 
+      - name: Segurança das versões antigas (migração)
+        run: node wallet/tests/versoes-antigas.test.mjs
+
   pages:
     name: Publicar landing + carteira
     needs: contratos
@@ -67,7 +70,7 @@ jobs:
           mkdir -p _site/caixa
           (cd caixa && cp index.html tails.html manifest.json sw.js version.js LICENSE ./*.js ./*.css ../_site/caixa/ && cp -r vendor audio fonts icons ../_site/caixa/)
           rm -f _site/caixa/package*.json
-          rm -f _site/wallet/src/deployments/31337.json
+          rm -f _site/wallet/src/deployments/31337.json _site/wallet/src/deployments/31337-*.json
           touch _site/.nojekyll
           # Nova versão do Service Worker a cada publicação: força a atualização em todos os aparelhos.
           sed -i "s/const VERSAO = \"[a-z]*-wallet-[^\"]*\"/const VERSAO = \"brls-wallet-${GITHUB_SHA::12}\"/" _site/wallet/sw.js

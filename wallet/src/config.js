@@ -7,7 +7,7 @@ import { ABIS } from "./abis.js";
 
 export { ABIS };
 
-export const VERSAO = "3.11.0";
+export const VERSAO = "3.12.0";
 export const CREATOR_TREASURY = "0x2F8Fe2689411Bb336301AD4f2DC4077D433F43d1";
 export const TAXA_BPS = 10n; // 0,1% na emissão, no resgate e nos pagamentos do Escrow (transferência é grátis)
 
@@ -151,14 +151,4 @@ export function linkExplorer(chainId, tipo, valor) {
 export function linkTecnico(chainId, tipo, valor) {
   const base = REDES[chainId]?.explorer;
   return base ? `${base}/${tipo}/${valor}` : "";
-}
-
-/** Implantação anterior (beta), se existir: só para resgatar saldos antigos. */
-export async function carregarImplantacaoBeta(chainId) {
-  try {
-    const r = await fetch(new URL(`./deployments/${chainId}-beta.json`, import.meta.url), { cache: "no-cache" });
-    return r.ok ? await r.json() : null;
-  } catch {
-    return null;
-  }
 }

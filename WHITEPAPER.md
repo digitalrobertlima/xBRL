@@ -272,6 +272,7 @@ O protocolo não toca em reais nem em Pix: é um acordo entre pessoas, com o BRL
 - Sem proxy, sem atualização, sem dono com poder sobre saldos.
 - Implantação automática por chave descartável, sem poder depois do deploy; verificação no Sourcify.
 - **Pendente:** auditoria externa e programa de recompensa por falhas.
+- Plano de migração para uma versão nova (e o que já foi feito na troca beta → produção): [MIGRACAO.md](MIGRACAO.md). Como relatar uma falha: [SECURITY.md](SECURITY.md).
 
 ## 16. Riscos
 

@@ -23,4 +23,4 @@ git clone --recursive https://github.com/digitalrobertlima/xBRL && cd xBRL/contr
 forge build && forge test
 ```
 
-⚠️ Contratos ainda **não auditados** externamente. Software livre, sem garantias. Licença MIT.
+⚠️ Contratos ainda **não auditados** externamente. Software livre, sem garantias. Licença MIT. Achou uma falha? Veja [SECURITY.md](SECURITY.md) e o plano de [migração](MIGRACAO.md).

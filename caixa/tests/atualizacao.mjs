@@ -10,6 +10,7 @@ try {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
     const { page, pageErrors } = await openApp(ctx, url, { 137: new MockChain({ polPriceUsd: 0.09 }) }, {});
     check('app sabe a própria versão (version.js)', (await page.evaluate(() => window.RdeskUpdater.current)) === local, local);
+    check('a versão aparece escrita na tela (rodapé do Início)', (await page.locator('#app-versao').textContent()).includes(local), await page.locator('#app-versao').textContent());
     check('sem versão nova: nada acontece', (await page.evaluate(() => window.RdeskUpdater.check())) === local && !(await page.locator('#update-curtain').count()));
 
     // Publica "versão nova" (version.js muda no servidor)

@@ -11,6 +11,14 @@
     let pending = null;
     let applying = false;
 
+    // Versão sempre visível (rodapé do Início): é por ela que a pessoa confere se o app se atualizou.
+    function mostrarVersao() {
+        const el = document.getElementById('app-versao');
+        if (el) el.textContent = `Caixa Forte ${CURRENT}`;
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mostrarVersao);
+    else mostrarVersao();
+
     async function latestVersion() {
         const res = await fetch(`./version.js?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) throw new Error('sem versão');

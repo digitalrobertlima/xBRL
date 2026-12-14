@@ -34,7 +34,7 @@
 | USDC nativo (Polygon) | `0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359` |
 | WPOL | `0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270` |
 | Uniswap V3 SwapRouter02 / QuoterV2 | `0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45` / `0x61fFE014bA17989E743c5F6cB21bF9697530B21e` |
-| Salt CREATE2 | `keccak256("xBRL.soberano.v1")` (produção). A beta (`…beta2`) segue no ar só para resgate: `wallet/src/deployments/137-beta.json` |
+| Salt CREATE2 | `keccak256("xBRL.soberano.v1")` (produção). A beta (`…beta2`) segue no ar só para resgate. Versões antigas: `wallet/src/deployments/137-antigas.json` (ver `MIGRACAO.md`); versão nova = salt novo |
 
 Endereços dos contratos do protocolo ficam em `wallet/src/deployments/<chainId>.json`, gerados **só** pelo script de deploy. Nunca escrever endereço de protocolo à mão no código.
 
@@ -87,6 +87,7 @@ Endereços dos contratos do protocolo ficam em `wallet/src/deployments/<chainId>
 - **Avisos e plantão** (26/11/2026): `notificar()` só com o app escondido (dentro da Caixa Forte → mensagem `notificar`; no navegador → Notification/`showNotification`, clique abre o app pelo `sw.js`). "Plantão" = corrida em andamento, motorista online ou `xbrl.loja.online` (loja/caixa recebendo pedidos): a `vigiaFundo` (a cada 20 s, com o app escondido) usa só dados PÚBLICOS (blockchain + avisador) e funciona até com a carteira bloqueada; no APK, mensagem `plantao` → `RdeskNative.plantao` liga um serviço em primeiro plano com aviso fixo e visível (`PlantaoService`), e o WebView não pausa. O bloqueio automático de segurança continua igual (decisão do dono, 26/11/2026).
 - **Documentos:** `WHITEPAPER.md` (técnico e econômico) e `BETA.md` (checklist de produção e roteiro do beta). Mudou o protocolo ou a carteira de forma relevante, atualize os dois.
 - **Corrida** (histórico; desativada) (`wallet/src/corrida.js`, telas `CORRIDA` e `MOTORISTA`): sem contrato novo. É um trabalho PRESENCIAL com vaga aberta; a descrição pública tem só os bairros (`🚗 Corrida: A → B · N pessoas · obs`); endereço exato vai cifrado ao motorista aprovado; passageiro confirma embarque (`confirmarChegadaPeloCliente`); motorista recebe com o código do destino. Listas atualizam só a parte da tela que muda (`vigiar`), nunca redesenham o formulário.
+- **Versões antigas / migração** (decisão do dono, 13/12/2026; `wallet/src/versoes-antigas.js`, `MIGRACAO.md`): a lista vem SÓ de `deployments/<rede>-antigas.json` + arquivos nomeados nele (mesma origem; nunca de link, QR, blockchain ou avisador). Antes de autorizar, a carteira confere na rede token↔Reserva, tesouro e lastros; qualquer dúvida = não mexe. `"perigosa"` = mostra o saldo, sem ação. Antes de implantar versão nova: copiar `137.json` para `137-<nome>.json`, listar no `137-antigas.json` e trocar o SALT (senão o Encaminhador é reaproveitado). Testes: `node wallet/tests/versoes-antigas.test.mjs` e `contracts/test/Migracao.t.sol`. Um deslize = uma confirmação (`concluir` trava e a mesma ação não roda duas vezes ao mesmo tempo).
 - Cofre (`TELAS.COFRE`): aprovação exata para depósito/quitação/liquidação; mostra saúde e preço de liquidação.
 - Implantações sem `CofreCripto`/`Mensageiro` no JSON são ignoradas (ABIs incompatíveis).
 - Tanque de gás: alvo 3,0 POL, gatilho **1,5 POL**, abastecimento automático **ligado de fábrica** (decisão do dono, 26/11/2026: "o brasileiro médio não vai saber resolver"; só desliga se a pessoa desligar no Tanque). Roda antes de toda operação e ao abrir o Início (no máx. 1 tentativa a cada 10 min); troca BRLS/lastro/USDC por POL na Uniswap; slippage máximo 1%, aprovação exata (nunca infinita), teto de preço R$ 5 / US$ 1 por POL contra cotação falsa.
@@ -112,7 +113,7 @@ A interface se comporta como uma cédula do Real gravada em talho-doce. Uma font
 ```bash
 cd contracts
 forge build                       # zero warnings obrigatório (forge v1.10.0, fixado no CI)
-forge test                        # 76 testes (unit, fuzz, invariantes do sistema inteiro, quedas de 40%/57%, integração, script)
+forge test                        # 85 testes (inclui a migração v1 → v2 em Migracao.t.sol) (unit, fuzz, invariantes do sistema inteiro, quedas de 40%/57%, integração, script)
 FOUNDRY_PROFILE=ci forge test     # fuzz com 2048 execuções
 node script/exportar-abis.cjs     # regenera wallet/src/abis.js depois de mudar contratos
 

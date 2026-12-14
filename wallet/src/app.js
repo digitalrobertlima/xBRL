@@ -7,7 +7,7 @@
 // =====================================================================
 import { REDE_PELA_PONTE } from "./rede-ponte.js"; // primeiro: no app Android, a rede vem pela Caixa Forte (Tor)
 import "./rede-educada.js"; // segundo: limite educado por servidor (depois da ponte do APK)
-import { carregarImplantacaoBeta } from "./config.js";
+import { carregarVersoesAntigas, conferirNaRede, minimoAoEmitir } from "./versoes-antigas.js";
 import { ABIS, COFRE, CREATOR_TREASURY, ESCROW, REDE_PADRAO, REDES, SEGURANCA, TANQUE, VERSAO, carregarImplantacao, linkExplorer } from "./config.js";
 import * as K from "./keystore.js";
 import * as G from "./gas-tank.js";
@@ -218,10 +218,13 @@ function ligarSegurar(raiz) {
       return q;
     };
     const medir = () => { max = Math.max(1, b.clientWidth - fio.offsetWidth - 12); };
+    let feito = false; // um deslize = uma confirmação (setas a mais no teclado não repetem a ação)
     const concluir = () => {
+      if (feito) return;
+      feito = true;
       navigator.vibrate?.(40);
       b.dispatchEvent(new CustomEvent("confirmado", { bubbles: true }));
-      setTimeout(() => { fio.style.transition = "transform .2s"; pos(0); }, 120); // volta ao início: dá para tentar de novo se der erro
+      setTimeout(() => { fio.style.transition = "transform .2s"; pos(0); feito = false; }, 600); // volta ao início: dá para tentar de novo se der erro
     };
     const soltar = () => {
       if (!arrastando) return;
@@ -255,6 +258,7 @@ function ligarSegurar(raiz) {
     b.addEventListener("keydown", (ev) => {
       if (b.disabled || !["ArrowRight", "ArrowLeft", "Home"].includes(ev.key)) return;
       ev.preventDefault();
+      if (feito) return;
       medir();
       const p = parseFloat(b.style.getPropertyValue("--p") || "0") / 100;
       if (ev.key === "ArrowLeft" || ev.key === "Home") return pos(ev.key === "Home" ? 0 : p - 0.25);
@@ -300,8 +304,7 @@ async function conectarRede(chainId) {
   S.rede = REDES[chainId];
   S.provider = new ProvedorRotativo(S.rede.rpcs, chainId);
   S.imp = await carregarImplantacao(chainId);
-  const beta = await carregarImplantacaoBeta(chainId);
-  S.beta = beta && S.imp && beta.xBRL.toLowerCase() !== S.imp.xBRL.toLowerCase() ? beta : null;
+  S.antigas = S.imp ? await carregarVersoesAntigas(E, chainId, S.imp, CREATOR_TREASURY, fetch, import.meta.url) : [];
   S.escrow = S.imp ? new EscrowClient(S.provider, chainId, S.imp.EscrowTrabalho, S.imp.blocoInicial) : null;
   S.chat = S.imp ? new Chat(S.provider, S.imp.Mensageiro, S.imp.blocoInicial) : null;
   if (S.chat) S.chat.encaminhador = S.imp.Encaminhador || null;
@@ -1317,14 +1320,21 @@ TELAS.RESERVA = async () => {
   const r = c("ReservaBRL");
   const k = c("CofreCripto");
   const [fase, total, colat, supply, janela, colchao, dividaCofre, ruim, teto] = await Promise.all([r.fase(), r.lastroTotal(), r.colateralizacaoBps(), c("xBRL").totalSupply(), r.resgateDisponivelNaJanela(), k.colchao(), k.dividaTotalGlobal(), k.dividaRuim(), r.TETO_RESERVA()]);
-  const saldoBeta = S.beta ? await new E.Contract(S.beta.xBRL, ABIS.xBRL, S.provider).balanceOf(S.endereco).catch(() => 0n) : 0n;
-  S.params.saldoBeta = saldoBeta;
+  const antigas = [];
+  for (const [i, v] of (S.antigas || []).entries()) {
+    const saldo = await new E.Contract(v.xBRL, ABIS.xBRL, S.provider).balanceOf(S.endereco).catch(() => 0n);
+    if (saldo <= 0n) continue;
+    const conf = v.estado === "resgate" ? await conferirNaRede(E, v, S.provider, ABIS, CREATOR_TREASURY) : { ok: false, motivo: "marcada como perigosa" };
+    antigas.push({ i, v, saldo, conf });
+  }
   const lastros = S.tokensInfo.filter((t) => t.lastro && S.imp.lastros.map((x) => x.toLowerCase()).includes(t.endereco.toLowerCase()));
   const modo = S.params.modo || "emitir";
   const colatTxt = colat > 10n ** 30n ? "—" : `${(Number(colat) / 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%`;
   tela(`
     <h1>Reserva BRL</h1>
-    ${saldoBeta > 0n ? `<div class="aviso">🧪 Você tem <b>${fmt(saldoBeta)}</b> da versão de testes (beta). Ela foi substituída pela versão oficial. Um toque troca tudo pelo BRLS novo (custa 0,2% e um pouco de POL).<button class="btn prim" data-acao="beta-resgatar">Trocar pela versão nova</button></div>` : ""}
+    ${antigas.map(({ i, v, saldo, conf }) => (conf.ok
+      ? `<div class="aviso">🔁 Você tem <b>${fmt(saldo)}</b> da versão antiga "${esc(v.nome)}". Ela foi substituída. Um deslize troca tudo pelo BRLS atual (custa 0,2% e um pouco de POL). Reserva antiga: <code>${esc(curto(v.ReservaBRL))}</code>.${botaoSegurar("trocar pela versão nova", `antiga:${i}`)}</div>`
+      : `<div class="aviso">⚠️ Você tem ${fmt(saldo)} na versão antiga "${esc(v.nome)}", mas o app <b>não vai mexer nela</b>: ${esc(conf.motivo)}. Não aprove nada nesse contrato por outro lugar.</div>`)).join("")}
     <div class="cartao">
       <div class="linha"><span>Fase</span><b>${Number(fase) === 1 ? "1 · resgate livre" : "2 · resgate até 20%/dia"}</b></div>
       <div class="linha"><span>BRLS em circulação</span><b>${fmt(supply)}</b></div>
@@ -3698,12 +3708,19 @@ document.addEventListener("click", async (ev) => {
   }
 });
 
+// A mesma ação nunca roda duas vezes ao mesmo tempo (ex.: dois deslizes rápidos no mesmo botão).
+const confirmando = new Set();
 document.addEventListener("confirmado", async (ev) => {
+  const nome = ev.target.closest("[data-confirmar]")?.dataset.confirmar;
+  if (!nome || confirmando.has(nome)) return;
+  confirmando.add(nome);
   try {
-    await confirmar(ev.target.closest("[data-confirmar]").dataset.confirmar);
+    await confirmar(nome);
   } catch (e) {
     console.error(e);
     if ($("#modal").hidden) mostrarErro(e);
+  } finally {
+    confirmando.delete(nome);
   }
 });
 
@@ -3999,30 +4016,6 @@ async function acao(nome, el) {
       return ir("EXTRATO", { filtro: nome.slice(4) });
     case "ext-atualizar":
       return render();
-    case "beta-resgatar": {
-      const v = S.params.saldoBeta;
-      const rb = new E.Contract(S.beta.ReservaBRL, ABIS.ReservaBRL, S.carteira);
-      let lastro = S.beta.lastros[0];
-      for (const l of S.beta.lastros) {
-        const [pago] = await rb.cotarResgate(l, v).catch(() => [0n]);
-        if (pago > 0n && (await erc20(l).balanceOf(S.beta.ReservaBRL)) >= pago) {
-          lastro = l;
-          break;
-        }
-      }
-      // Troca completa: resgata a beta no lastro e emite BRLS novo com o que voltou (2 taxas de 0,1%).
-      const [pago] = await rb.cotarResgate(lastro, v);
-      const tok = erc20(lastro);
-      const antes = await tok.balanceOf(S.endereco);
-      const rn = c("ReservaBRL", true);
-      await executar("Trocar pela versão nova", [
-        passoAprovar(S.beta.xBRL, S.beta.ReservaBRL, v, "Autorizar a versão antiga"),
-        { rotulo: "Resgatar a versão antiga", fn: (o) => rb.resgatar(lastro, v, pago, o) },
-        passoAprovar(lastro, S.imp.ReservaBRL, pago, "Autorizar a Reserva nova"),
-        { rotulo: "Emitir BRLS novo", fn: async (o) => rn.emitir(lastro, (await tok.balanceOf(S.endereco)) - antes, 0, o) },
-      ]);
-      return;
-    }
     case "guia-ok":
       try { localStorage.setItem("xbrl.guia.ok", "1"); } catch { /* */ }
       return render();
@@ -4210,10 +4203,52 @@ async function acao(nome, el) {
   }
 }
 
+/** Troca o saldo de uma versão antiga pelo BRLS atual: resgata no lastro e emite de novo. Tudo conferido antes. */
+async function trocarVersaoAntiga(i) {
+  const v = Number.isInteger(i) ? S.antigas?.[i] : null;
+  if (!v || v.estado !== "resgate") throw new Error("Essa versão não está liberada para troca.");
+  const conf = await conferirNaRede(E, v, S.provider, ABIS, CREATOR_TREASURY);
+  if (!conf.ok) throw new Error(`Troca bloqueada por segurança: ${conf.motivo}.`);
+  const valor = await new E.Contract(v.xBRL, ABIS.xBRL, S.provider).balanceOf(S.endereco);
+  if (valor <= 0n) throw new Error("Você não tem saldo nessa versão.");
+  const rb = new E.Contract(v.ReservaBRL, ABIS.ReservaBRL, S.carteira);
+  const rn = c("ReservaBRL", true);
+  const aceitos = S.imp.lastros.map((x) => x.toLowerCase());
+  let lastro = null;
+  let pago = 0n;
+  for (const l of v.lastros) {
+    if (!aceitos.includes(l.toLowerCase())) continue; // a versão nova precisa aceitar esse lastro
+    const [p] = await rb.cotarResgate(l, valor).catch(() => [0n]);
+    if (p > 0n && (await erc20(l).balanceOf(v.ReservaBRL)) >= p) {
+      lastro = l;
+      pago = p;
+      break;
+    }
+  }
+  if (!lastro) throw new Error("A Reserva antiga não tem agora um lastro que a versão nova aceite para pagar o seu saldo inteiro. Nada foi feito. Tente de novo mais tarde ou peça ajuda no repositório.");
+  const tok = erc20(lastro);
+  const antes = await tok.balanceOf(S.endereco);
+  let recebido = 0n;
+  await executar("Trocar pela versão nova", [
+    passoAprovar(v.xBRL, v.ReservaBRL, valor, "Autorizar a versão antiga (só este valor)"),
+    { rotulo: "Resgatar na versão antiga", fn: (o) => rb.resgatar(lastro, valor, pago, o) },
+    passoAprovar(lastro, S.imp.ReservaBRL, pago, "Autorizar a Reserva atual (só este valor)"),
+    {
+      rotulo: "Emitir BRLS atual",
+      fn: async (o) => {
+        recebido = (await tok.balanceOf(S.endereco)) - antes;
+        if (recebido < pago) throw new Error("O lastro que voltou é menor que o esperado. Parei antes de emitir.");
+        return rn.emitir(lastro, recebido, minimoAoEmitir(recebido), o);
+      },
+    },
+  ]);
+}
+
 // Ações confirmadas por "segurar"
 async function confirmar(nome) {
   if (nome.startsWith("correio-")) return enviarDoCorreio(nome);
   if (nome.startsWith("pixok:")) return aceitarPedidoPix(nome.slice(6));
+  if (nome.startsWith("antiga:")) return trocarVersaoAntiga(Number(nome.slice(7)));
   if (nome.startsWith("contra:")) return aceitarContraproposta(nome.slice(7));
   const vitrineAcoes = { "na-publicar": publicarAnuncio, "lj-publicar": publicarLoja, "an-comprar": () => comprarAnuncio(false), "an-contratar": () => comprarAnuncio(true), "pix-pedir": pedirCompraPix, "pix-vender": venderBrlsPorPix, "sac-pedir": fazerPedidoComida };
   if (vitrineAcoes[nome]) return vitrineAcoes[nome]();

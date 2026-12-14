@@ -6,6 +6,7 @@ contracts/broadcast/**/dry-run/
 
 # Implantação local (Anvil) — nunca publicar
 wallet/src/deployments/31337.json
+wallet/src/deployments/31337-*.json
 
 # Segredos
 .env

@@ -47,6 +47,9 @@ jobs:
       - name: Segurança das versões antigas (migração)
         run: node wallet/tests/versoes-antigas.test.mjs
 
+      - name: Gás sem depender do posto de gás da Polygon
+        run: node wallet/tests/gas-sem-posto.test.mjs
+
   pages:
     name: Publicar landing + carteira
     needs: contratos

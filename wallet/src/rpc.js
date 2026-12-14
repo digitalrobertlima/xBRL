@@ -14,7 +14,11 @@ const hex = (n) => "0x" + n.toString(16);
 const ERRO_LEGITIMO = /revert|execution|insufficient funds|nonce|underpriced|already known|known transaction|intrinsic gas|gas required exceeds/i;
 export class ProvedorRotativo extends E.JsonRpcApiProvider {
   constructor(urls, chainId) {
-    const net = E.Network.from(chainId);
+    // Rede SEM os plugins de fábrica do ethers: o da Polygon consulta o "posto de gás" da própria Polygon
+    // (gasstation.polygon.technology), que responde 403 pelo Tor e travava a emissão. Sem plugin, o preço do
+    // gás vem do próprio RPC (eth_gasPrice / eth_maxPriorityFeePerGas), que já passa pela rede educada.
+    const base = E.Network.from(chainId);
+    const net = new E.Network(base.name, base.chainId);
     // Pelo Tor (app Android da Caixa Forte) cada pedido demora mais: consulta com menos frequência e espera mais.
     const lenta = !!globalThis.BRLS_REDE_LENTA;
     super(net, { staticNetwork: net, batchMaxCount: 1, cacheTimeout: -1, polling: true, pollingInterval: urls[0].includes("127.0.0.1") ? 1000 : lenta ? 4000 : 2000 });

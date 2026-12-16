@@ -50,6 +50,9 @@ jobs:
       - name: Gás sem depender do posto de gás da Polygon
         run: node wallet/tests/gas-sem-posto.test.mjs
 
+      - name: Pesquisa de rua (caminhos, sem servidor, link do WhatsApp)
+        run: node tests/pesquisa.test.mjs
+
   pages:
     name: Publicar landing + carteira
     needs: contratos
@@ -68,7 +71,7 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html site.css site.js guia-pool.html guia-pool.js _site/
-          cp -r wallet assets _site/
+          cp -r wallet assets pesquisa _site/
           # Caixa Forte (desde 02/12/2026 mora aqui): só o site, sem testes, Android, ferramentas e documentos
           mkdir -p _site/caixa
           (cd caixa && cp index.html tails.html manifest.json sw.js version.js LICENSE ./*.js ./*.css ../_site/caixa/ && cp -r vendor audio fonts icons ../_site/caixa/)

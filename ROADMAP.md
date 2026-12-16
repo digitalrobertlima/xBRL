@@ -23,6 +23,11 @@ Uniswap v1 foi feito por uma pessoa só. Primeiro a coisa funciona para quem fez
 - **O gargalo não é tecnologia.** O BRLS ainda não paga as contas de ninguém, comerciante pergunta o que fazer
   com o que recebe, e quem nunca mexeu com cripto (por exemplo, o cliente comum de um pet shop) não chega no
   BRLS sozinho.
+- **Partida a frio (16/12/2026).** Para pagar, o BRLS perde do Pix: ninguém aceita ainda, nem o criador paga
+  as contas com ele. Casos reais apontam a saída: começar por algo útil para **uma pessoa sozinha** (a ideia de
+  "vir pela ferramenta e ficar pela rede"), resolver uma dor que já existe (a M-Pesa vendeu "mandar dinheiro
+  para casa") e ter entrada e saída fáceis sem o dono do lado (os agentes da M-Pesa). Dar dinheiro não segura
+  ninguém: na carteira Chivo, a maioria pegou o bônus de US$ 30 e parou. Antes de construir, perguntar.
 - **O BRLS ainda tem custodiante.** O lastro da Reserva (BRZ, BRLA, BRL1) é emitido por empresas que podem
   congelar. A parte sem dono é o **Cofre** (garantia em ETH e POL).
 - **Ponto de partida das pools (Uniswap V3, Polygon), todas com liquidez do criador:**
@@ -58,10 +63,14 @@ Cada fase tem um **portão**: uma prova medível. A fase seguinte só começa qu
 
 ### Fase 0 — Arrumar a casa (1 a 2 semanas)
 - Conferir que a atualização sozinha do app funciona no celular (v0.0.11 em diante).
+- **Pesquisa de rua** ([`pesquisa/`](pesquisa/), cartaz com QR em [`pesquisa/qr.html`](pesquisa/qr.html)):
+  6 respostas de quem entrega e 6 de pequenos comerciantes. Escolher **uma dor só**, a que mais gente contar com
+  um fato do último mês e um valor. Ela decide a porta de entrada (pagamento garantido contra calote, guardar em
+  Bitcoin na Caixa Forte ou outra) e o que falta construir (por exemplo, a entrada e saída automática por Pix).
 - Conferir o "Meu balanço" do Investir contra o saldo real.
 - Marcar Investir e Entregas como ativos.
 
-**Portão:** duas semanas usando o app no dia a dia sem nenhum defeito.
+**Portão:** duas semanas usando o app no dia a dia sem nenhum defeito, e 12 respostas da pesquisa com uma dor escolhida.
 
 ### Fase 1 — Portas sempre abertas
 - Toda pool com BRLS dos dois lados e preço perto de R$ 1 (pares de real: faixa estreita, por exemplo

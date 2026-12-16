@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0A2118">
+  <meta name="color-scheme" content="dark">
+  <title>Cartaz da pesquisa (QR para imprimir)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <link rel="stylesheet" href="../wallet/estilo.css">
+  <link rel="stylesheet" href="pesquisa.css">
+  <script type="module" src="qr.js"></script>
+</head>
+<body class="cartaz">
+  <div class="folha">
+    <h1>Responda em 3 minutos</h1>
+    <p class="sub">Como quem trabalha na rua recebe e cuida do dinheiro? Aponte a câmera do celular.</p>
+    <div id="qr" class="qr" role="img" aria-label="QR code da pesquisa"></div>
+    <p class="selos"><span>Sem nome</span><span>Sem venda</span><span>Nada fica salvo</span></p>
+    <p id="link" class="link"></p>
+  </div>
+  <div class="imprimir"><button id="imprimir" class="btn prim" type="button">Imprimir cartaz</button></div>
+</body>
+</html>

@@ -7,6 +7,7 @@
 **1 BRLS = R$ 1**, lastreado em stablecoins de Real (BRZ, BRLA, BRL1) ou em cripto supercolateralizada (ETH, POL). Sem congelamento, sem confisco, sem servidor. Com marketplace de trabalho: o pagamento fica travado em contrato até o serviço ser cumprido.
 
 - 🌐 Site: https://digitalrobertlima.github.io/xBRL
+- 📲 Baixar a Caixa Forte (Android): https://digitalrobertlima.github.io/xBRL/baixar/
 - 👛 Carteira: https://digitalrobertlima.github.io/xBRL/wallet/
 - 🏊 Guia da pool na Uniswap: https://digitalrobertlima.github.io/xBRL/guia-pool.html
 

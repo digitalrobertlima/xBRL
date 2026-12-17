@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0A2118">
+  <meta name="color-scheme" content="dark">
+  <title>Caixa Forte: seu dinheiro, sua chave</title>
+  <meta name="description" content="Carteira de Bitcoin e BRLS no seu celular. Só você tem a chave. Aprenda a guardar e testar o seu backup e baixe o app para Android.">
+  <meta property="og:title" content="Caixa Forte: seu dinheiro, sua chave">
+  <meta property="og:description" content="Carteira no seu celular. Só você tem a chave. Grátis e de código aberto.">
+  <meta property="og:image" content="../wallet/icons/icon-512.png">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="../wallet/icons/icon-192.png" type="image/png">
+  <link rel="stylesheet" href="../wallet/estilo.css">
+  <link rel="stylesheet" href="baixar.css">
+</head>
+<body class="baixar">
+<main>
+
+  <header class="abre">
+    <p class="marca"><img src="../wallet/icons/icon-192.png" alt="" width="36" height="36"> Caixa Forte</p>
+    <h1>Seu dinheiro.<br>Sua chave.</h1>
+    <p class="lead">Uma carteira de Bitcoin e BRLS que mora no seu celular. Ninguém pode bloquear, nem a gente. Em troca, a chave fica com você, num papel.</p>
+
+    <figure class="papel" aria-label="Exemplo de folha para anotar as 12 palavras, em branco">
+      <figcaption>Sua chave é uma folha assim</figcaption>
+      <ol>
+        <li></li><li></li><li></li><li></li><li></li><li></li>
+        <li></li><li></li><li></li><li></li><li></li><li></li>
+      </ol>
+    </figure>
+
+    <a class="btn prim grande" href="https://github.com/digitalrobertlima/xBRL/releases/download/android/rdesk-arm64.apk" rel="noopener">Baixar para Android</a>
+    <p class="nota">Grátis · 29 MB · <a href="#instalar">como instalar</a> · iPhone ainda não tem</p>
+  </header>
+
+  <section>
+    <h2>Quem guarda o seu dinheiro?</h2>
+    <div class="lado">
+      <div>
+        <h3>No banco ou na corretora</h3>
+        <p>Eles guardam a chave por você. Se esquecer a senha, eles resetam. Mas também podem bloquear, congelar ou quebrar.</p>
+      </div>
+      <div class="sua">
+        <h3>Na Caixa Forte</h3>
+        <p>A chave é sua: 12 ou 24 palavras. Ninguém bloqueia. Mas ninguém reseta: perdeu as palavras, perdeu o dinheiro.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>As regras de ouro</h2>
+    <ul class="regras">
+      <li><b>Anote no papel, numerado.</b> Nada de print, foto, bloco de notas ou nuvem.</li>
+      <li><b>Usou senha extra? Anote também,</b> exatamente como digitou, com maiúsculas e espaços. Senha extra errada não dá erro: abre outra carteira, vazia.</li>
+      <li><b>Guarde a senha extra longe das palavras.</b> Quem achar um papel só não abre nada.</li>
+      <li><b>Ninguém vai te pedir as palavras.</b> Nem eu, nem suporte, nem site. Quem pede é golpista.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>O teste de 5 minutos</h2>
+    <p>Backup que nunca foi testado é só esperança. Faça uma vez com a carteira vazia e de novo de tempos em tempos.</p>
+    <ol class="passos">
+      <li>Anote o endereço da sua carteira, o que começa com <code>0x</code> ou <code>bc1</code>.</li>
+      <li>No app, escolha restaurar e digite as palavras <b>olhando o papel</b>, sem copiar e colar. Se usa senha extra, digite também.</li>
+      <li>Compare o endereço que apareceu com o anotado, do começo ao fim.</li>
+      <li>Igual? Seu backup funciona. Diferente? Confira palavra por palavra e a senha extra antes de colocar dinheiro.</li>
+    </ol>
+  </section>
+
+  <section id="instalar">
+    <h2>Como instalar no Android</h2>
+    <p>O app não está na Play Store, então o celular vai perguntar algumas coisas. É normal.</p>
+    <ol class="passos">
+      <li>Toque em <b>Baixar para Android</b>. Se o Chrome avisar que o arquivo pode ser perigoso, toque em <b>Baixar mesmo assim</b>.</li>
+      <li>Abra o arquivo baixado, <b>rdesk-arm64.apk</b>.</li>
+      <li>O Android pede para <b>permitir apps desta fonte</b>. Toque em Configurações, ligue a chave e volte.</li>
+      <li>Toque em <b>Instalar</b> e abra a <b>Caixa Forte</b>. Ela se atualiza sozinha depois.</li>
+    </ol>
+    <a class="btn prim" href="https://github.com/digitalrobertlima/xBRL/releases/download/android/rdesk-arm64.apk" rel="noopener">Baixar para Android</a>
+    <p class="nota">Não instalou? Celular antigo usa a <a href="https://github.com/digitalrobertlima/xBRL/releases/download/android/rdesk.apk" rel="noopener">versão completa (63 MB)</a>. Se o celular bloquear mesmo assim, <a href="https://wa.me/5531982313684?text=Oi%2C%20n%C3%A3o%20consegui%20instalar%20a%20Caixa%20Forte" rel="noopener">me chama no WhatsApp</a> e me conta o modelo.</p>
+  </section>
+
+  <section class="aviso">
+    <h2>Antes de usar, saiba</h2>
+    <ul>
+      <li>É código aberto: qualquer pessoa pode conferir <a href="https://github.com/digitalrobertlima/xBRL" rel="noopener">aqui</a>.</li>
+      <li>Ainda não passou por auditoria externa. Comece com pouco dinheiro.</li>
+      <li>Ninguém promete rendimento aqui. É uma carteira, não um investimento.</li>
+      <li>Baixe só por esta página. Arquivo mandado por mensagem pode ser falso.</li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

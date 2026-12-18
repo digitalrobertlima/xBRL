@@ -6,10 +6,35 @@
 
 **1 BRLS = R$ 1**, lastreado em stablecoins de Real (BRZ, BRLA, BRL1) ou em cripto supercolateralizada (ETH, POL). Sem congelamento, sem confisco, sem servidor. Com marketplace de trabalho: o pagamento fica travado em contrato até o serviço ser cumprido.
 
-- 🌐 Site: https://digitalrobertlima.github.io/xBRL
-- 📲 Baixar a Caixa Forte (Android): https://digitalrobertlima.github.io/xBRL/baixar/
-- 👛 Carteira: https://digitalrobertlima.github.io/xBRL/wallet/
-- 🏊 Guia da pool na Uniswap: https://digitalrobertlima.github.io/xBRL/guia-pool.html
+## 🔗 Todos os links
+
+Lista viva: toda página nova entra aqui no mesmo PR (regra no `CLAUDE.md`).
+
+**BRLS e Caixa Forte**
+| Página | Link |
+|---|---|
+| 🌐 Site do BRLS | https://digitalrobertlima.github.io/xBRL/ |
+| 📲 Baixar a Caixa Forte (Android) — link dos vídeos | https://digitalrobertlima.github.io/xBRL/baixar/ |
+| 👛 Carteira BRLS no navegador | https://digitalrobertlima.github.io/xBRL/wallet/ |
+| 🔐 Caixa Forte no navegador | https://digitalrobertlima.github.io/xBRL/caixa/ |
+| 🏊 Guia da pool na Uniswap | https://digitalrobertlima.github.io/xBRL/guia-pool.html |
+| 🛵 Pesquisa de rua | https://digitalrobertlima.github.io/xBRL/pesquisa/ |
+| 🖨️ Cartaz da pesquisa de rua (imprimir) | https://digitalrobertlima.github.io/xBRL/pesquisa/qr.html |
+| 📦 APK da Caixa Forte (versão atual) | https://github.com/digitalrobertlima/xBRL/releases/tag/android |
+
+**Apps da rede BRLS**
+| App | Link | Código |
+|---|---|---|
+| 📈 Investir (Meu balanço) | https://digitalrobertlima.github.io/brls-investir/ | [brls-investir](https://github.com/digitalrobertlima/brls-investir) |
+| 🚲 Entregas | https://digitalrobertlima.github.io/brls-entregas/ | [brls-entregas](https://github.com/digitalrobertlima/brls-entregas) |
+| 🚗 Corrida (pausada, sem página) | — | [brls-corrida](https://github.com/digitalrobertlima/brls-corrida) |
+| 🗄️ Caixa Forte antiga (congelada na v50.4) | https://digitalrobertlima.github.io/price-monitoring/ | [price-monitoring](https://github.com/digitalrobertlima/price-monitoring) |
+
+**Canal Guru Investidor**
+| Página | Link |
+|---|---|
+| 🎬 Reels Studio (vídeos do canal) | https://digitalrobertlima.github.io/reels-studio/ |
+| ▶️ Canal no YouTube | https://www.youtube.com/@guruinvestidorbrasil |
 
 | Pasta / arquivo | O que tem |
 |---|---|

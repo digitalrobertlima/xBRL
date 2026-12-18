@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0A2118">
+  <meta name="color-scheme" content="dark">
+  <title>Laboratório: escrever no Bitcoin</title>
+  <meta name="description" content="Aprenda escrevendo de verdade no Bitcoin, nas redes de teste: bilhete, inscrição e miniaturizador. Moedas sem valor, nada a perder.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://mempool.space https://economia.awesomeapi.com.br; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="../wallet/icons/icon-192.png" type="image/png">
+  <link rel="stylesheet" href="../wallet/estilo.css">
+  <link rel="stylesheet" href="lab.css">
+  <script src="../wallet/src/rede-educada.js"></script>
+  <script src="vendor/lab-btc.js"></script>
+  <script src="nucleo.js"></script>
+  <script type="module" src="lab.js"></script>
+</head>
+<body class="lab">
+<main>
+  <header class="abre">
+    <p class="marca"><img src="../wallet/icons/icon-192.png" alt="" width="32" height="32"> Laboratório BRLS</p>
+    <h1>Escrever no Bitcoin</h1>
+    <p class="lead">Aprender fazendo: você grava um texto ou um arquivo na blockchain e depois lê de volta. Tudo aqui usa <b>só redes de teste</b>, com moedas sem valor. Nada a perder.</p>
+    <p class="aviso-teste">🧪 Esta página nunca escreve na rede de verdade e nunca pede as palavras da sua carteira. A carteira daqui é só de teste.</p>
+  </header>
+
+  <section class="cartao" id="passo-ler">
+    <h2><span class="num">1</span> Ler o que já está lá</h2>
+    <p>Em 3 de janeiro de 2009, o Satoshi minerou o primeiro bloco e deixou dentro dele a manchete de um jornal. Esse texto está lá até hoje, em todos os computadores da rede.</p>
+    <button class="btn sec" data-acao="genese">📜 Ler o bloco 0 (rede de verdade, só leitura)</button>
+    <div id="genese" class="resultado" aria-live="polite"></div>
+    <details>
+      <summary>Ler qualquer transação</summary>
+      <form id="form-ler" class="linha-form">
+        <select id="ler-rede" aria-label="Rede"><option value="mainnet">Rede de verdade</option><option value="testnet4">testnet4</option><option value="signet">signet</option></select>
+        <input id="ler-txid" inputmode="text" autocomplete="off" spellcheck="false" placeholder="txid (64 letras e números)" aria-label="Código da transação">
+        <button class="btn sec">Ler</button>
+      </form>
+      <div id="lido" class="resultado" aria-live="polite"></div>
+    </details>
+  </section>
+
+  <section class="cartao" id="passo-carteira">
+    <h2><span class="num">2</span> Sua carteira de teste</h2>
+    <div class="redes" role="radiogroup" aria-label="Rede de teste">
+      <label><input type="radio" name="rede" value="testnet4"> testnet4</label>
+      <label><input type="radio" name="rede" value="signet"> signet <small>(tem explorador de inscrições)</small></label>
+    </div>
+    <div id="carteira"></div>
+    <details>
+      <summary>Onde pegar moedas de teste (grátis)</summary>
+      <ul class="torneiras">
+        <li><b>testnet4:</b> torneira do mempool.space (entra com a conta do GitHub) ou coinfaucet.eu.</li>
+        <li><b>signet:</b> procure "signet faucet". As moedas chegam em alguns minutos.</li>
+        <li>Copie o endereço <b>tb1q…</b> acima e cole na torneira. Depois toque em "Atualizar saldo".</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="cartao" id="passo-bilhete">
+    <h2><span class="num">3</span> Gravar um bilhete</h2>
+    <p>Um bilhete (OP_RETURN) é uma saída da transação que não leva dinheiro, só texto: até <b>80 bytes</b>. Letra com acento conta 2 bytes.</p>
+    <textarea id="bilhete" rows="2" maxlength="80" placeholder="Robert esteve aqui"></textarea>
+    <p class="conta-bytes"><span id="bilhete-bytes">0</span>/80 bytes</p>
+    <div id="bilhete-custo" class="custo"></div>
+    <button class="btn prim" data-acao="bilhete">✍️ Gravar bilhete na rede de teste</button>
+    <div id="bilhete-res" class="resultado" aria-live="polite"></div>
+  </section>
+
+  <section class="cartao" id="passo-inscricao">
+    <h2><span class="num">4</span> Gravar uma inscrição</h2>
+    <p>Para coisas maiores (texto longo, imagem, página), são <b>duas transações</b>: a primeira <i>prepara</i> um envelope fechado; a segunda <i>revela</i> o conteúdo. O conteúdo fica na parte "testemunha", que custa 1/4 por byte.</p>
+    <div class="abas-ins" role="tablist">
+      <button class="aba ativa" data-ins="texto" role="tab" aria-selected="true">Texto</button>
+      <button class="aba" data-ins="arquivo" role="tab" aria-selected="false">Arquivo</button>
+    </div>
+    <textarea id="ins-texto" rows="4" placeholder="Escreva aqui o que vai ficar para sempre na rede de teste."></textarea>
+    <input id="ins-arquivo" type="file" hidden>
+    <label class="mini"><input type="checkbox" id="ins-mini" checked> Miniaturizar antes (compressão brotli)</label>
+    <div id="ins-custo" class="custo"></div>
+    <button class="btn prim" data-acao="inscricao">🔏 Gravar inscrição na rede de teste</button>
+    <div id="ins-res" class="resultado" aria-live="polite"></div>
+  </section>
+
+  <section class="cartao" id="aprendi">
+    <h2>O que você aprende aqui</h2>
+    <details><summary>O que é uma transação por dentro?</summary><p><b>Entradas</b> são moedas que você já tem; <b>saídas</b> dizem para onde elas vão. O que sobra entre entradas e saídas é a <b>taxa</b>, que fica com o minerador. Por isso existe o <b>troco</b>: uma saída que volta para você.</p></details>
+    <details><summary>Por que o bilhete tem limite?</summary><p>Por muitos anos, os computadores da rede só repassavam bilhetes de até 80 bytes. O Bitcoin Core 30 (outubro de 2025) subiu esse padrão, mas parte da rede ainda prefere o limite antigo. Aqui ficamos nos 80.</p></details>
+    <details><summary>Por que a inscrição precisa de duas transações?</summary><p>Na primeira, as moedas vão para um endereço Taproot que só abre mostrando o conteúdo e a sua assinatura. Na segunda, você abre esse endereço: o conteúdo aparece na testemunha e fica gravado para sempre.</p></details>
+    <details><summary>O que é a "testemunha" e por que é mais barata?</summary><p>Desde 2017 (SegWit), a parte com assinaturas e scripts conta 1 unidade de peso por byte, contra 4 do resto. Por isso uma inscrição grande sai cerca de 4 vezes mais barata que o mesmo texto num bilhete.</p></details>
+    <details><summary>Por que as inscrições ficam num endereço separado (tb1p…)?</summary><p>As 546 moedas que "carregam" a inscrição não podem ser gastas por engano numa taxa. Esta página só paga com o endereço tb1q…, então o tb1p… fica guardado. Isso se chama escolher moedas (controle de moedas).</p></details>
+    <details><summary>Como sei que o que voltou é o que eu mandei?</summary><p>A página lê a transação direto da blockchain, tira o conteúdo e calcula a impressão digital (SHA-256). Se bater com a do arquivo que você escolheu, é o mesmo, byte por byte.</p></details>
+  </section>
+
+  <footer class="pe">
+    <p>As descobertas por trás desta página estão em <code>descobertas/2026-12-18-escrever-no-bitcoin.md</code>, no repositório xBRL. Código aberto. Os contratos e esta página não foram auditados.</p>
+  </footer>
+</main>
+</body>
+</html>

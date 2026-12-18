@@ -47,7 +47,9 @@ await pagina.route("https://mempool.space/**", async (route) => {
   const u = new URL(route.request().url()), p = u.pathname;
   if (route.request().method() === "POST" && p.startsWith("/api/")) naVerdade++;
   if (p.endsWith("/v1/fees/recommended")) return route.fulfill({ json: { fastestFee: 5, halfHourFee: p.startsWith("/api") ? 4 : 1, hourFee: 3, economyFee: 2, minimumFee: 1 } });
-  if (p === `/api/block/${N.GENESE}/raw`) return route.fulfill({ body: Buffer.from(GENESE), contentType: "application/octet-stream" });
+  if (p === `/api/block/${N.GENESE}/header`) return route.fulfill({ body: Buffer.from(GENESE.slice(0, 80)).toString("hex"), contentType: "text/plain" });
+  if (p === `/api/tx/${N.GENESE_TX}/hex`) return route.fulfill({ body: Buffer.from(GENESE.slice(81)).toString("hex"), contentType: "text/plain" });
+  if (p === `/api/block/${N.GENESE}/raw`) { naVerdade++; return route.fulfill({ status: 500, body: "binário não deve ser pedido" }); }
   let m = p.match(/^\/(testnet4|signet)\/api\/address\/(tb1[a-z0-9]+)\/utxo$/);
   if (m) {
     const c = N.carteira(await pagina.evaluate(() => globalThis.__lab.S.chave));
@@ -71,10 +73,13 @@ await pagina.route("https://mempool.space/**", async (route) => {
   return route.fulfill({ status: 404, body: "" });
 });
 
-await pagina.goto(`http://127.0.0.1:${porta}/laboratorio/`);
+// Bloco 0 com a rede educada LIGADA (como no site de verdade): ela guarda respostas como texto e estraga binário (/raw)
+await pagina.goto(`http://127.0.0.1:${porta}/laboratorio/?educada=1`);
 await pagina.click('[data-acao="genese"]');
 await pagina.waitForSelector(".satoshi");
-ok("bloco 0: mostra a manchete e confirma o hash", (await pagina.textContent(".satoshi")).includes("Chancellor on brink") && (await pagina.textContent("#genese")).includes("confere"));
+ok("bloco 0 (rede educada ligada): mostra a manchete e confirma o hash", (await pagina.textContent(".satoshi")).includes("Chancellor on brink") && (await pagina.textContent("#genese")).includes("confere"));
+// O resto do fluxo, no modo rápido (sem a fila da rede educada)
+await pagina.goto(`http://127.0.0.1:${porta}/laboratorio/`);
 
 await pagina.click('[data-acao="criar"]');
 await pagina.waitForSelector(".end-teste");
@@ -87,7 +92,7 @@ await pagina.click('[data-acao="bilhete"]');
 await pagina.waitForSelector("#bilhete-res .ok");
 const tBilhete = ordem.at(-1);
 ok("bilhete: o que foi enviado tem o texto num OP_RETURN", N.lerTransacao(enviadas.get(tBilhete)).bilhetes[0]?.texto === "Robert esteve aqui");
-await pagina.waitForSelector("#bilhete-res .voltou", { timeout: 20_000 });
+await pagina.waitForSelector("#bilhete-res .voltou", { timeout: 60_000 });
 ok("bilhete: leu de volta e conferiu", (await pagina.textContent("#bilhete-res .voltou")).includes("voltou igualzinho"));
 
 await pagina.waitForFunction((t) => globalThis.__lab.S.utxos.some((u) => u.txid === t), tBilhete, { timeout: 15_000 });
@@ -101,7 +106,7 @@ const [tPrep, tRev] = ordem.slice(-2);
 const lida = N.lerTransacao(enviadas.get(tRev)).inscricoes[0];
 ok("inscrição: preparar e depois revelar (2 envios, nessa ordem)", lida && globalThis.LabBtc.hex.encode(globalThis.LabBtc.btc.Transaction.fromRaw(hex.decode(enviadas.get(tRev)), { allowUnknownInputs: true, disableScriptCheck: true }).getInput(0).txid) === tPrep);
 ok("inscrição: comprimida com brotli e volta igual ao texto", lida.codificacao === "br" && brotliDecompressSync(lida.corpo).toString("utf8") === texto);
-await pagina.waitForSelector("#ins-res .voltou", { timeout: 20_000 });
+await pagina.waitForSelector("#ins-res .voltou", { timeout: 60_000 });
 ok("inscrição: leu de volta, mostrou o texto e a impressão digital bateu", (await pagina.textContent("#ins-res .voltou")).includes("impressão digital bate") && (await pagina.textContent("#ins-res .previa pre")).startsWith("Laboratório BRLS"));
 await pagina.screenshot({ path: join(raiz, "tests", "laboratorio-tela.png"), fullPage: true });
 

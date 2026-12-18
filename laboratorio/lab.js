@@ -25,8 +25,20 @@ const S = {
 };
 
 // ------------------------------------------------------------ internet
+const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
+// A rede educada recusa quando o balde do mempool.space esvazia (o pedido nem sai). Esperar e tentar de novo é seguro.
+async function pedir(url, opcoes) {
+  for (let t = 0; ; t++) {
+    try { const r = await fetch(url, opcoes); if (t) esperaMsg(""); return r; } catch (e) {
+      if (t >= 5 || !/Rede educada: aguardando/.test(String(e?.message))) throw e;
+      esperaMsg(`Esperando a vez para não sobrecarregar o mempool.space… (${t + 1}/5)`);
+      await dormir(7_000);
+    }
+  }
+}
+const esperaMsg = (m) => { const el = $("#espera"); if (el) el.textContent = m; };
 async function api(rede, caminho, opcoes) {
-  const r = await fetch(N.REDES[rede].api + caminho, opcoes);
+  const r = await pedir(N.REDES[rede].api + caminho, opcoes);
   if (!r.ok) throw new Error((await r.text().catch(() => "")) || `O servidor respondeu ${r.status}.`);
   return r;
 }
@@ -45,7 +57,10 @@ async function lerGenese() {
   const alvo = $("#genese");
   alvo.innerHTML = `<p class="mudo">Buscando o bloco 0…</p>`;
   try {
-    const bloco = new Uint8Array(await (await api("mainnet", `/block/${N.GENESE}/raw`)).arrayBuffer());
+    // Só endpoints que devolvem TEXTO (hex): a rede educada guarda respostas como texto e estragaria o binário (/raw)
+    const cab = (await (await api("mainnet", `/block/${N.GENESE}/header`)).text()).trim();
+    const tx = (await hexDa("mainnet", N.GENESE_TX)).trim();
+    const bloco = B.hex.decode(`${cab}01${tx}`); // cabeçalho + "1 transação" + a transação (o bloco 0 tem uma só)
     const g = N.lerGenese(bloco);
     alvo.innerHTML = `<blockquote class="satoshi">${esc(g.texto)}</blockquote>
       <p class="${g.confere ? "ok" : "erro"}">${g.confere ? "✔ A impressão digital do bloco confere: é mesmo o bloco do Satoshi." : "✖ A impressão digital não confere. Algo veio errado."}</p>

@@ -26,6 +26,7 @@
   const POSTAGEM = 546n; // moedas que "carregam" a inscrição na saída da revelação
   const POEIRA = 294n; // troco menor que isso a rede não aceita (P2WPKH)
   const GENESE = "000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f";
+  const GENESE_TX = "4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b"; // única transação do bloco 0
 
   function exigirTeste(rede) {
     if (!REDES[rede] || !REDES[rede].teste) throw new Error("O laboratório só escreve nas redes de teste (testnet4 e signet).");
@@ -208,5 +209,5 @@
     return { sats, reais: reaisPorBtc > 0 ? (sats / 1e8) * reaisPorBtc : null };
   }
 
-  g.LabNucleo = { REDES, BILHETE_MAX, INSCRICAO_MAX, POSTAGEM, GENESE, novaChave, carteira, montarBilhete, montarInscricao, lerTransacao, lerGenese, custoNaRedeDeVerdade };
+  g.LabNucleo = { REDES, BILHETE_MAX, INSCRICAO_MAX, POSTAGEM, GENESE, GENESE_TX, novaChave, carteira, montarBilhete, montarInscricao, lerTransacao, lerGenese, custoNaRedeDeVerdade };
 })(typeof globalThis !== "undefined" ? globalThis : this);

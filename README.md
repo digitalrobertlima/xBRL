@@ -20,12 +20,13 @@ Lista viva: toda página nova entra aqui no mesmo PR (regra no `CLAUDE.md`).
 | 🏊 Guia da pool na Uniswap | https://digitalrobertlima.github.io/xBRL/guia-pool.html |
 | 🛵 Pesquisa de rua | https://digitalrobertlima.github.io/xBRL/pesquisa/ |
 | 🖨️ Cartaz da pesquisa de rua (imprimir) | https://digitalrobertlima.github.io/xBRL/pesquisa/qr.html |
+| 🧪 Laboratório: escrever no Bitcoin (só redes de teste) | https://digitalrobertlima.github.io/xBRL/laboratorio/ |
 | 📦 APK da Caixa Forte (versão atual) | https://github.com/digitalrobertlima/xBRL/releases/tag/android |
 
 **Apps da rede BRLS**
 | App | Link | Código |
 |---|---|---|
-| 📈 Investir (Meu balanço) | https://digitalrobertlima.github.io/brls-investir/ | [brls-investir](https://github.com/digitalrobertlima/brls-investir) |
+| 📈 Investir (Meu balanço: em breve) | https://digitalrobertlima.github.io/brls-investir/ | [brls-investir](https://github.com/digitalrobertlima/brls-investir) |
 | 🚲 Entregas | https://digitalrobertlima.github.io/brls-entregas/ | [brls-entregas](https://github.com/digitalrobertlima/brls-entregas) |
 | 🚗 Corrida (pausada, sem página) | — | [brls-corrida](https://github.com/digitalrobertlima/brls-corrida) |
 | 🗄️ Caixa Forte antiga (congelada na v50.4) | https://digitalrobertlima.github.io/price-monitoring/ | [price-monitoring](https://github.com/digitalrobertlima/price-monitoring) |
@@ -40,6 +41,8 @@ Lista viva: toda página nova entra aqui no mesmo PR (regra no `CLAUDE.md`).
 |---|---|
 | `contracts/` | Foundry: `xBRL` (token BRLS), `ReservaBRL`, `CofreCripto`, `EscrowTrabalho`, `Mensageiro`, `Encaminhador` (ações sem gás, ERC-2771), deploy determinístico e 75 testes |
 | `wallet/` | Carteira 100% estática: BIP-39 + AES-256-GCM + biometria, tanque e kit de gás, ações sem gás por QR/link, cofre cripto, trabalhos com códigos/QR, caução, árbitros, conversa cifrada, extrato e comprovante em português |
+| `laboratorio/` | Laboratório: grava bilhete (OP_RETURN) e inscrição no Bitcoin, só nas redes de teste, e lê de volta |
+| `descobertas/` | Diário de descobertas: o que foi pesquisado e testado, com fontes |
 | `apps/` | Lista aberta de apps da rede (`registro.json`) e um app de exemplo; veja `DESENVOLVEDORES.md` |
 | `index.html`, `site.*`, `guia-pool.*` | Página pública e guia da pool |
 | `CLAUDE.md` | Manual técnico fixo: invariantes, endereços, identidade visual, comandos |

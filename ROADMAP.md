@@ -1,6 +1,6 @@
 # Roadmap do BRLS
 
-> Decisão do dono (Robert), 14/12/2026. Este arquivo decide o que entra e o que fica de fora.
+> Decisão do dono (Robert), 14/12/2026; revisado em 18/12/2026. Este arquivo decide o que entra e o que fica de fora.
 > Revisão uma vez por mês: os números da fase atual contra o portão dela.
 
 ## Como este roadmap foi pensado
@@ -40,6 +40,11 @@ Uniswap v1 foi feito por uma pessoa só. Primeiro a coisa funciona para quem fez
 
   Taxas acumuladas nas três: cerca de **R$ 0,20**. Com o movimento de hoje, as pools são a porta de entrada da
   rede, não uma fonte de lucro.
+- **O Bitcoin já está de pé na Caixa Forte (18/12/2026):** receber e enviar, assinatura sem internet por QR e
+  Bitcoin sem servidor (filtros de bloco direto da rede, pelo Tor). Página [`/baixar/`](baixar/) no ar e
+  vídeos do canal apontando para ela.
+- **O maior risco é a chave do criador (17/12/2026):** ela está gravada nos contratos e não pode ser trocada.
+  O susto da senha extra mostrou que backup só vale depois de testado.
 
 ## 2. A regra que guia
 
@@ -61,16 +66,20 @@ com o uso.
 
 Cada fase tem um **portão**: uma prova medível. A fase seguinte só começa quando o portão passa.
 
-### Fase 0 — Arrumar a casa (1 a 2 semanas)
-- Conferir que a atualização sozinha do app funciona no celular (v0.0.11 em diante).
-- **Pesquisa de rua** ([`pesquisa/`](pesquisa/), cartaz com QR em [`pesquisa/qr.html`](pesquisa/qr.html)):
-  6 respostas de quem entrega e 6 de pequenos comerciantes. Escolher **uma dor só**, a que mais gente contar com
-  um fato do último mês e um valor. Ela decide a porta de entrada (pagamento garantido contra calote, guardar em
-  Bitcoin na Caixa Forte ou outra) e o que falta construir (por exemplo, a entrada e saída automática por Pix).
-- Conferir o "Meu balanço" do Investir contra o saldo real.
-- Marcar Investir e Entregas como ativos.
+### Fase 0 — Arrumar a casa e selar a primeira versão
+Decisões do dono em 18/12/2026: o objetivo número 1 agora é uma **versão estável e imutável** da Caixa Forte.
 
-**Portão:** duas semanas usando o app no dia a dia sem nenhum defeito, e 12 respostas da pesquisa com uma dor escolhida.
+- ✅ Atualização do app: a v0.0.12 entrou no celular do dono (18/12/2026).
+- **Teste de apagar e restaurar:** apagar todos os apps de carteira do celular, restaurar tudo pelo backup
+  (inclusive a carteira do criador, com as palavras e a senha extra em papéis separados) e conferir que a
+  **atualização automática** funciona sozinha.
+- **Meu balanço: em breve** (18/12/2026). Os números ainda têm erros; não mostrar dado falso. Volta quando
+  o dono tiver uns dias só para isso (revisar com `?revisar=1`).
+- Investir e Entregas continuam **em revisão**.
+- **Pesquisa de rua: adiada** (18/12/2026). Cartaz e tirinhas prontos para quando voltar.
+
+**Portão:** teste de apagar e restaurar aprovado, atualização automática conferida e duas semanas usando o
+app sem defeito. Essa versão vira a **v0.1.0, a primeira selada** (ver o "selo" na trilha Bitcoin).
 
 ### Fase 1 — Portas sempre abertas
 - Toda pool com BRLS dos dois lados e preço perto de R$ 1 (pares de real: faixa estreita, por exemplo
@@ -91,13 +100,32 @@ Cada fase tem um **portão**: uma prova medível. A fase seguinte só começa qu
 
 ### Fase 3 — Menos custodiante
 - Mais BRLS nascendo do Cofre (garantia em ETH e POL).
-- Bitcoin de verdade (rede Bitcoin, sem custodiante) na cesta pessoal, pela Caixa Forte.
+- Bitcoin de verdade (rede Bitcoin, sem custodiante) na cesta pessoal, pela Caixa Forte. O caminho está na
+  trilha Bitcoin, abaixo.
 
 **Portão:** uma fatia crescente do BRLS em circulação vindo do Cofre, mês a mês.
 
 ### Fase 4 — Crescer
 - Vídeos curtos, novos comércios do bairro, apps de outros desenvolvedores.
 - Só depois das fases 1 a 3 provadas.
+
+## 3b. Trilha Bitcoin
+
+Anda junto com as fases, sem atrasar o portão da fase atual. Estudo completo em
+[`descobertas/2026-12-18-escrever-no-bitcoin.md`](descobertas/2026-12-18-escrever-no-bitcoin.md).
+
+| Etapa | O que é | Portão | Serve a |
+|---|---|---|---|
+| ✅ **Laboratório** (18/12/2026) | [`laboratorio/`](laboratorio/): escrever no Bitcoin nas redes de teste (bilhete, inscrição, miniaturizador) e ler de volta | testes verdes; o dono grava o primeiro bilhete e a primeira inscrição na testnet4 ou signet | aprender; protótipo do B3 |
+| **B0** | Prova de cada versão no OpenTimestamps (grátis), pelo workflow do APK | uma versão sai com prova conferida | Fase 0 |
+| **Selo** | Página pequena no Bitcoin (hash do APK, impressão digital da chave que assina, onde baixar, como conferir) + APK e código na Arweave + cópias no GitHub e IPFS | a v0.1.0 selada, baixada da Arweave, confere com o hash gravado no Bitcoin | Fase 0 |
+| **B1** | Bitcoin bem feito: endereço novo a cada recebimento, Taproot, escolher moedas, PSBT | as mesmas palavras no Sparrow mostram o mesmo saldo e histórico | Fase 3 |
+| **B2** | Caixa Forte Pocket: recuperador de emergência em um arquivo HTML, offline | 3 frases geram os mesmos endereços que a Caixa Forte; recuperação feita só com o Pocket na testnet4 | Fase 3 |
+| **B3** | "Registrar no Bitcoin" no APK, com o miniaturizador e deslizar para confirmar | passou em regtest, depois testnet4, depois na rede de verdade com valor pequeno | Fase 3 |
+| **B4** | Herança com tempo (Miniscript): uma segunda chave só move depois de X meses parado | recuperação por tempo funciona na testnet4 | Fase 3 |
+
+Ordem que importa: escolher moedas (B1) antes de gravar de verdade (B3), para a moeda que carrega a gravação
+não ser gasta numa taxa.
 
 ## 4. O que fica de fora agora
 
@@ -107,8 +135,14 @@ Cada fase tem um **portão**: uma prova medível. A fase seguinte só começa qu
 | Corrida | Risco jurídico sem conferência de CNH (decisão de 02/12/2026) |
 | Contratos novos | Só para corrigir falha (ver [MIGRACAO.md](MIGRACAO.md)) |
 | Pontes novas entre redes | Ponte com poucas assinaturas é custodiante disfarçado (caso KelpDAO, abril de 2026) |
+| Lightning, Spark, Ark | Todos têm um operador no meio; a WalletScrutiny manteve como custodial até um "modo autocustódia" baseado em Spark (maio de 2026) |
+| Tokens e NFTs no Bitcoin (BRC-20, Runes) | Especulação; não serve a nenhuma fase |
+| Silent payments | Receber no celular sem perder privacidade ainda é pesquisa aberta |
+| APK inteiro dentro do Bitcoin | ~R$ 19 mil a 1 sat/vB (29 MB); o selo resolve com o hash por poucos reais |
 
 ## 5. Rotina
 
 Uma vez por mês: abrir este arquivo, anotar os números da fase atual e comparar com o portão.
 Passou, avança. Não passou, descobrir o porquê antes de inventar coisa nova.
+
+Próxima revisão: **14/01/2027**.

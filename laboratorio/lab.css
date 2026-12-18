@@ -1,0 +1,62 @@
+/* Laboratório: escrever no Bitcoin — usa os tokens da "Cédula viva" (wallet/estilo.css) */
+body.lab { display: block; height: auto; }
+.lab main { max-width: 640px; margin: 0 auto; padding: 24px 16px 56px; }
+.lab h1 { font-size: var(--t5); line-height: 1.05; margin: 16px 0 12px; }
+.lab h2 { font-size: var(--t2); margin: 0 0 10px; display: flex; align-items: center; gap: 10px; }
+.lab p, .lab li { color: var(--papel); }
+.lab a { color: var(--ipe-claro); }
+.lab code, .lab .codigo { font-family: var(--mono); font-size: .9em; color: var(--ipe-claro); overflow-wrap: anywhere; }
+.marca { display: flex; align-items: center; gap: 10px; margin: 0; font-family: var(--serifa); font-size: var(--t1); color: var(--gravura-viva); }
+.marca img { border-radius: 8px; }
+.lead { font-size: 18px; color: var(--mudo) !important; margin: 0 0 14px; }
+.aviso-teste { padding: 10px 14px; border-left: 3px solid var(--pequi); background: rgba(245, 158, 11, .08); border-radius: 6px; font-size: 15px; }
+
+.num { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--ipe); color: var(--ipe-claro); font-family: var(--serifa); font-size: 17px; flex: none; }
+.lab .cartao { margin: 18px 0; padding: 18px 16px; }
+.lab details { margin-top: 12px; }
+.lab summary { cursor: pointer; color: var(--gravura-viva); font-weight: 650; padding: 6px 0; }
+#aprendi details { border-top: 1px solid rgba(62, 125, 102, .4); padding-top: 4px; }
+#aprendi p { color: var(--mudo); }
+
+.lab textarea, .lab input[type="text"], .lab input:not([type]), .lab select {
+  width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--gravura);
+  background: var(--mata-funda); color: var(--papel); font: inherit; font-size: 17px; }
+.lab textarea:focus, .lab input:focus, .lab select:focus { outline: 2px solid var(--ipe); outline-offset: 1px; }
+.linha-form { display: grid; gap: 8px; margin-top: 8px; }
+.linha-form .btn { margin: 0; }
+.conta-bytes { text-align: right; font-size: 14px; color: var(--mudo) !important; margin: 4px 0 0; font-variant-numeric: tabular-nums; }
+.conta-bytes.passou { color: #FFB4A2 !important; }
+
+.redes { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 4px 0 12px; }
+.lab .redes label, .lab label.mini { display: flex; flex-direction: row; align-items: center; gap: 8px; width: auto; margin: 0; font-size: 17px; color: var(--papel); }
+.lab .redes input, .lab label.mini input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--ipe); }
+.redes small { color: var(--mudo); }
+.end-teste { display: grid; grid-template-columns: 112px 1fr; gap: 14px; align-items: center; }
+.end-teste .qr { background: var(--papel); border-radius: 8px; padding: 4px; line-height: 0; }
+.end-teste .qr svg { width: 100%; height: auto; }
+.end-teste p { margin: 0 0 4px; }
+.quebra { overflow-wrap: anywhere; }
+.saldo-teste { font-size: 17px; margin: 12px 0 8px; }
+.linha-botoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.linha-botoes .btn { margin: 0; font-size: 15px; padding: 12px; }
+.perigo summary { color: #FFB4A2; }
+.torneiras { padding-left: 1.2em; display: grid; gap: 6px; }
+
+.abas-ins { display: flex; gap: 6px; margin: 6px 0 10px; }
+.aba { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--gravura); background: transparent; color: var(--papel); font: inherit; cursor: pointer; }
+.aba.ativa { border-color: var(--ipe); color: var(--ipe-claro); }
+.lab label.mini { margin-top: 10px; }
+
+.custo { margin-top: 10px; }
+.custo p { margin: 4px 0; }
+.resultado:empty { display: none; }
+.resultado { margin-top: 10px; }
+.resultado p.ok, .resultado p.erro, #genese p.ok, #genese p.erro { padding: 8px 12px; border: 1px solid; border-radius: 8px; }
+.satoshi { margin: 8px 0; padding: 14px 16px; border-left: 3px solid var(--ipe); background: var(--mata-funda); font-family: var(--serifa); font-size: 19px; color: var(--papel); }
+.achado { padding: 10px 12px; border: 1px solid rgba(62, 125, 102, .6); border-radius: 10px; margin: 8px 0; }
+.achado blockquote { margin: 8px 0 0; font-family: var(--serifa); font-size: 18px; color: var(--papel); overflow-wrap: anywhere; }
+.previa img { max-width: 100%; margin-top: 8px; border-radius: 6px; background: var(--papel); }
+.previa pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 260px; overflow: auto; background: var(--mata-funda); padding: 10px; border-radius: 8px; color: var(--papel); }
+.voltou { margin-top: 12px; padding-top: 8px; border-top: 1px dashed var(--gravura); }
+.pe p { color: var(--mudo); font-size: 14px; }
+@media (min-width: 560px) { .linha-form { grid-template-columns: 9em 1fr auto; } }

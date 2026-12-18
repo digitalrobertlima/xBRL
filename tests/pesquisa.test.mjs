@@ -93,5 +93,9 @@ ok("nada vira HTML na conversa (só textContent)", !/innerHTML|insertAdjacentHTM
 ok("CSP proíbe qualquer conexão", /connect-src 'none'/.test(html));
 ok("sem script ou fonte de fora", !/<script[^>]+src="https?:|<link[^>]+href="https?:/.test(html));
 
+const cartaz = fs.readFileSync(new URL("../pesquisa/qr.html", import.meta.url), "utf8");
+ok("cartaz não fala de BRLS, cripto nem prêmio (não contamina a resposta)", !/BRLS|cripto|bitcoin|pr[êe]mio|sorteio|ganhe/i.test(cartaz));
+ok("cartaz sem rede e sem script de fora", /connect-src 'none'/.test(cartaz) && !/<script[^>]+src="https?:/.test(cartaz));
+
 console.log(falhas ? `${falhas} falha(s)` : "Tudo certo");
 process.exit(falhas ? 1 : 0);

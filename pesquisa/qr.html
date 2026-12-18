@@ -4,22 +4,58 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0A2118">
-  <meta name="color-scheme" content="dark">
-  <title>Cartaz da pesquisa (QR para imprimir)</title>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>Cartaz da pesquisa (para imprimir)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <link rel="stylesheet" href="../wallet/estilo.css">
-  <link rel="stylesheet" href="pesquisa.css">
+  <link rel="stylesheet" href="cartaz.css">
   <script type="module" src="qr.js"></script>
 </head>
-<body class="cartaz">
-  <div class="folha">
-    <h1>Responda em 3 minutos</h1>
-    <p class="sub">Como quem trabalha na rua recebe e cuida do dinheiro? Aponte a câmera do celular.</p>
-    <div id="qr" class="qr" role="img" aria-label="QR code da pesquisa"></div>
-    <p class="selos"><span>Sem nome</span><span>Sem venda</span><span>Nada fica salvo</span></p>
-    <p id="link" class="link"></p>
+<body class="cartaz2">
+
+  <div class="painel">
+    <p>Imprima em A4. A 1ª folha é o cartaz para colar; a 2ª tem 8 cartõezinhos para recortar e entregar.</p>
+    <button id="imprimir" class="btn prim" type="button">Imprimir</button>
   </div>
-  <div class="imprimir"><button id="imprimir" class="btn prim" type="button">Imprimir cartaz</button></div>
+
+  <section class="folha cartaz-a4" aria-label="Cartaz">
+    <div class="conversa" aria-hidden="true">
+      <p class="hora">hoje</p>
+      <p class="balao dele">Oi! Aqui é o Robert 👋</p>
+      <p class="balao dele">Quero entender como quem trabalha na rua recebe e cuida do dinheiro.</p>
+      <p class="balao dele">Me conta como foi a <b>sua</b> semana?</p>
+      <p class="balao seu">Bora!</p>
+      <p class="digitando"><i></i><i></i><i></i></p>
+    </div>
+
+    <h1>A sua história ajuda a construir algo novo.</h1>
+    <p class="sub">É uma conversa no celular, uma pergunta de cada vez. Você toca na resposta e pronto.</p>
+
+    <div class="chamada">
+      <div class="qr qr-slot" role="img" aria-label="QR code da pesquisa"></div>
+      <div class="lado">
+        <p class="aponte">📷 Aponte a câmera do celular</p>
+        <ul class="selos">
+          <li>3 minutos</li>
+          <li>Sem nome</li>
+          <li>Sem venda</li>
+          <li>Nada fica salvo</li>
+        </ul>
+        <p class="link link-slot"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="folha cartoes" aria-label="Cartõezinhos para recortar">
+    <div class="tira"><p class="balao dele">Me conta como foi a sua semana? 👋</p><div class="qr qr-slot"></div><p class="mini">3 min · sem nome · sem venda</p></div>
+    <div class="tira"><p class="balao dele">Me conta como foi a sua semana? 👋</p><div class="qr qr-slot"></div><p class="mini">3 min · sem nome · sem venda</p></div>
+    <div class="tira"><p class="balao dele">Me conta como foi a sua semana? 👋</p><div class="qr qr-slot"></div><p class="mini">3 min · sem nome · sem venda</p></div>
+    <div class="tira"><p class="balao dele">Me conta como foi a sua semana? 👋</p><div class="qr qr-slot"></div><p class="mini">3 min · sem nome · sem venda</p></div>
+    <div class="tira"><p class="balao dele">Me conta como foi a sua semana? 👋</p><div class="qr qr-slot"></div><p class="mini">3 min · sem nome · sem venda</p></div>
+    <div class="tira"><p class="balao dele">Me conta como foi a sua semana? 👋</p><div class="qr qr-slot"></div><p class="mini">3 min · sem nome · sem venda</p></div>
+    <div class="tira"><p class="balao dele">Me conta como foi a sua semana? 👋</p><div class="qr qr-slot"></div><p class="mini">3 min · sem nome · sem venda</p></div>
+    <div class="tira"><p class="balao dele">Me conta como foi a sua semana? 👋</p><div class="qr qr-slot"></div><p class="mini">3 min · sem nome · sem venda</p></div>
+  </section>
+
 </body>
 </html>

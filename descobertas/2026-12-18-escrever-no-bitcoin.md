@@ -168,3 +168,12 @@ com o mempool.space simulado (`tests/laboratorio-tela.test.mjs`).
 - Lightning e Spark: [WalletScrutiny](https://gitlab.com/walletscrutiny/walletScrutinyCom/-/work_items/947), [Spark — Lightning wallets](https://www.spark.money/tools/which-bitcoin-lightning-wallet-should-i-use)
 - Silent payments: [CryptoSlate](https://cryptoslate.com/bitcoins-newest-mobile-privacy-feature-could-make-your-incoming-money-completely-invisible/), [Bitcoin Optech](https://bitcoinops.org/en/topics/silent-payments/)
 - Nós do Bitcoin: [Bitnodes](https://bitnodes.io/nodes/1771039913)
+
+## Primeiro uso no site de verdade (18/12/2026, 20:45): dois tropeços
+
+Foi a primeira vez que o Laboratório rodou fora dos meus testes. O print do Robert mostrou "A impressão digital não confere" ao ler o bloco 0.
+
+1. **A rede educada estraga resposta binária.** Ela guarda cada resposta como texto (`resp.text()`) para repetir o mesmo GET sem pedir de novo. Binário (o `/block/<hash>/raw`) vira lixo ao passar por UTF-8, então o hash nunca batia. Nos testes ela fica desligada em localhost, por isso nada apareceu. Correção: o Laboratório só usa endpoints que devolvem texto (`/block/<hash>/header` e `/tx/<txid>/hex`, em hex) e remonta o bloco no aparelho. O teste de tela agora lê o bloco 0 com `?educada=1`.
+2. **O balde do mempool.space é pequeno (10 por minuto).** Abrir a página, ler o bloco 0, criar a carteira e atualizar o saldo já gasta quase tudo, e o envio do bilhete podia ser recusado com "aguardando para não sobrecarregar". Correção: a página espera e tenta de novo sozinha (até 5 vezes, 7 s entre elas) e avisa na tela. Como o pedido recusado nem chega a sair, repetir é seguro.
+
+Lição para os outros apps: teste sempre com `?educada=1` ligado pelo menos uma vez, e nunca passe binário pela rede educada. Pendente: a rede educada poderia guardar o corpo como `arrayBuffer` quando o tipo não for texto/JSON (mexe nas quatro cópias do arquivo).

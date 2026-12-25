@@ -22,9 +22,12 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 75
+    # A chave do dono mora no ambiente "assinatura-android" e só entra na main, depois da aprovação dele
+    # (como configurar: caixa/docs/chave-de-assinatura.md). Nos outros ramos: chave de teste, nada publicado.
+    environment: ${{ github.ref == 'refs/heads/main' && 'assinatura-android' || '' }}
     env:
-      ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
-      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEYSTORE_PASS: ${{ github.ref == 'refs/heads/main' && secrets.ANDROID_KEYSTORE_PASS || '' }}
+      ANDROID_KEY_ALIAS: ${{ github.ref == 'refs/heads/main' && secrets.ANDROID_KEY_ALIAS || '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -67,16 +70,16 @@ jobs:
           VER=$(sed -n "s/.*RDESK_VERSION = '\(v[0-9.]*\)'.*/\1/p" version.js)
           echo "VER=$VER" >> "$GITHUB_ENV"
 
-      - name: Chave de assinatura (Secrets do repositório)
+      - name: Chave de assinatura (só na main, ambiente assinatura-android)
         env:
-          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS: ${{ github.ref == 'refs/heads/main' && secrets.ANDROID_KEYSTORE_B64 || '' }}
         run: |
           if [ -n "$KS" ] && [ -n "$ANDROID_KEYSTORE_PASS" ]; then
             echo "$KS" | base64 -d > android/keystore.jks
             echo "SIGNED=1" >> "$GITHUB_ENV"
             echo "APK assinado com a chave do projeto."
           else
-            echo "::warning::Sem a chave do projeto nos Secrets: o APK sai com chave de teste e NÃO é publicado."
+            echo "::warning::Sem a chave do projeto (normal fora da main): o APK sai com chave de teste e NÃO é publicado."
           fi
 
       - name: Plataforma Android 37 (exigida pelo Tor embutido)

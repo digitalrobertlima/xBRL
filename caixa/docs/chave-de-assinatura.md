@@ -24,17 +24,32 @@ cp caixa-forte.jks ~/storage/downloads/
 ```
 Copie esse arquivo para um pendrive ou outro aparelho **offline**. A senha fica no papel, separada do arquivo. Sem o arquivo **e** a senha, não há como publicar atualizações.
 
-## 4. Entregar a chave ao GitHub (sem copiar texto à mão)
+## 4. Criar o ambiente protegido no GitHub
+A chave fica num **ambiente** do GitHub, e não nos Secrets gerais do repositório. Assim ela só é usada na `main` e depois da sua aprovação.
+
+1. Abra [Settings → Environments](https://github.com/digitalrobertlima/xBRL/settings/environments) e toque em **New environment**.
+2. Use exatamente o nome `assinatura-android`.
+3. Marque **Required reviewers** e escolha a sua conta. Deixe **Prevent self-review** desmarcado, senão você não consegue aprovar.
+4. Desmarque **Allow administrators to bypass configured protection rules**.
+5. Em **Deployment branches and tags**, escolha **Selected branches and tags** e adicione só `main`.
+6. Salve.
+
+## 5. Entregar a chave ao GitHub (sem copiar texto à mão)
+No Termux, na pasta onde está o arquivo da chave:
 ```bash
 gh auth login                                   # entre com a sua conta do GitHub
-base64 -w0 caixa-forte.jks | gh secret set ANDROID_KEYSTORE_B64 -R digitalrobertlima/xBRL
-gh secret set ANDROID_KEY_ALIAS -R digitalrobertlima/xBRL --body caixaforte
-gh secret set ANDROID_KEYSTORE_PASS -R digitalrobertlima/xBRL   # cola a senha quando pedir
+base64 -w0 caixa-forte.jks | gh secret set ANDROID_KEYSTORE_B64 --env assinatura-android -R digitalrobertlima/xBRL
+gh secret set ANDROID_KEY_ALIAS --env assinatura-android -R digitalrobertlima/xBRL --body caixaforte
+gh secret set ANDROID_KEYSTORE_PASS --env assinatura-android -R digitalrobertlima/xBRL   # cola a senha quando pedir
 ```
-O GitHub guarda os três valores cifrados. Nem o próprio GitHub, nem ninguém com acesso ao repositório, consegue ler um Secret depois de salvo: ele só é usado na hora de assinar o APK.
+O GitHub guarda os três valores cifrados e não mostra um Secret depois de salvo.
 
-## 5. Publicar
-No GitHub, abra **Actions → App Android → Run workflow** (ou faça qualquer mudança em `caixa/`). O APK assinado aparece em **Releases**. O workflow também grava em `certificado.txt` a impressão digital (SHA-256) da chave: todas as versões futuras devem mostrar **a mesma**.
+**Se a chave já estava nos Secrets gerais do repositório:** publique primeiro uma versão pelo ambiente e confira que o certificado é o mesmo. Só então apague os três valores antigos em [Settings → Secrets and variables → Actions](https://github.com/digitalrobertlima/xBRL/settings/secrets/actions), na parte **Repository secrets**. Enquanto eles existirem lá, a proteção do ambiente não vale por completo. **Não apague nada sem ter a cópia do passo 3.**
+
+## 6. Publicar
+No GitHub, abra **Actions → App Android → Run workflow** na `main` (ou faça qualquer mudança em `caixa/`, em `wallet/` ou no próprio workflow). A execução para e espera: toque em **Review deployments** e aprove. O APK assinado aparece em **Releases**. O workflow também grava em `certificado.txt` a impressão digital (SHA-256) da chave: todas as versões futuras devem mostrar **a mesma**.
+
+Nos outros ramos, o app é compilado e testado com uma chave de teste, e nada é publicado.
 
 ## Por que o app tem um nome novo
 O app antigo (RDESK, `app.rdesk.cofre`) foi assinado com outra chave, e o Android não deixa uma chave nova instalar por cima. Por isso, desde a v0.0.1, o app se chama **Caixa Forte** (`app.brls.caixa`) e instala **ao lado** do antigo. Abra o novo, restaure com as suas palavras, confira os saldos e, se quiser, desinstale o antigo.

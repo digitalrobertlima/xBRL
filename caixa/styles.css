@@ -1871,7 +1871,7 @@ li.done .step-text strong { text-decoration: line-through; text-decoration-color
 .toggle-inline { display: flex; gap: 10px; align-items: center; min-height: 44px; color: var(--text-secondary); }
 .toggle-inline input { width: 20px; height: 20px; accent-color: var(--mint); }
 
-/* ---------- Navegação de baixo (sempre, também no computador) ---------- */
+/* ---------- Navegação de baixo (no computador ela sobe para o cabeçalho: ver "Tablet e computador", no fim) ---------- */
 .main-nav {
     position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(10px + env(safe-area-inset-bottom));
     width: min(520px, calc(100% - 20px)); z-index: 50;
@@ -3161,3 +3161,58 @@ body.app-frame-aberto { overflow: hidden; }
 .app-em-breve .em-breve-convite { margin-top: 26px; padding: 16px; border-radius: 16px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04); }
 .app-em-breve .em-breve-convite p { margin: 6px 0 12px; opacity: .85; }
 .app-em-breve .em-breve-repo { width: 100%; min-height: 48px; }
+
+/* =========================================================================
+   Tablet e computador
+   No celular nada muda. 768px: Início, Aprender e Extrato em duas colunas.
+   960px: o menu sobe para o cabeçalho e as folhas viram janelas no centro.
+   ========================================================================= */
+.home-col { display: contents; }
+
+@media (min-width: 768px) {
+    .app-container { max-width: 640px; padding: 20px 24px 24px; }
+    .app-header { padding-inline: max(24px, calc((100% - 1080px) / 2 + 24px)); }
+    .locked-banner { max-width: 1032px; margin-inline: max(24px, calc((100% - 1032px) / 2)); }
+
+    .app-container:has(> :is(#tab-panel-wallet, #tab-panel-learn, #tab-panel-audit).active) { max-width: 1080px; }
+    body:not(.no-wallet) #tab-panel-wallet.active,
+    #tab-panel-learn.active, #tab-panel-audit.active {
+        display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 24px; align-items: start;
+    }
+    body:not(.no-wallet) .home-col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+    #tab-panel-wallet > #app-versao { grid-column: 1 / -1; }
+    body.no-wallet #tab-panel-wallet { width: 100%; max-width: 640px; margin-inline: auto; }
+    body.no-wallet .welcome-card { padding: 44px 48px 36px; }
+    body.no-wallet .welcome-card h1 { font-size: 2rem; }
+
+    /* Aprender: a Duda e o progresso ficam à vista enquanto as lições correm ao lado */
+    #tab-panel-learn .learn-hero { grid-column: 1; grid-row: 1; }
+    #tab-panel-learn #st-learn { grid-column: 1; grid-row: 2; }
+    #tab-panel-learn .learn-path { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; }
+    #tab-panel-learn.active { grid-template-rows: auto auto 1fr; }
+}
+
+@media (min-width: 960px) {
+    body { padding-bottom: 40px; }
+    .app-header { min-height: 72px; }
+    .app-container { padding-top: 28px; }
+    .who-btn { max-width: 240px; }
+    .main-nav {
+        top: env(safe-area-inset-top); bottom: auto; width: auto; height: 72px; padding: 0; align-items: center;
+        grid-template-columns: none; grid-auto-flow: column; gap: 4px;
+        background: none; border: 0; border-radius: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+    }
+    body.modo-teste .main-nav { top: 34px; }
+    .nav-tab-btn { flex-direction: row; gap: 8px; min-height: 44px; padding: 0 14px; font-size: 0.95rem; border-radius: 999px; }
+    .nav-tab-btn .ico { width: 19px; height: 19px; }
+
+    #tab-panel-audit.active { grid-template-columns: 400px minmax(0, 1fr); }
+    .app-container:has(> #tab-panel-earn.active) { max-width: 860px; }
+    .modal-sheet, #rdesk-mw-sheet { border-radius: 26px; }
+}
+
+@media (min-width: 768px) and (hover: hover) {
+    .nav-tab-btn:not(.active):hover, .who-btn:hover { background: rgba(255, 255, 255, 0.05); }
+    .nav-tab-btn:not(.active):hover, .icon-btn:hover { color: var(--text-primary); }
+    .action-btn:hover { background: rgba(255, 255, 255, 0.06); }
+}

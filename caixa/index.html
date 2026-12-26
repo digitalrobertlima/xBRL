@@ -103,6 +103,8 @@
              ================================================================= -->
         <section id="tab-panel-wallet" class="tab-panel active" aria-label="Início">
 
+            <!-- .home-col: no celular não existem para o desenho (display: contents); em tela larga viram as duas colunas -->
+            <div class="home-col">
             <!-- Sem carteira: um convite, não um painel -->
             <div id="welcome-card" class="welcome-card" hidden>
                 <div class="welcome-art" aria-hidden="true"><span class="coin c1">₿</span><span class="coin c2">Ξ</span><span class="coin c3">$</span></div>
@@ -147,6 +149,8 @@
 
             <!-- Patrimônio no tempo: entradas, saídas e o valor ao vivo -->
             <div id="apps-card" class="section-card apps-card"></div>
+            </div>
+            <div class="home-col">
 
             <div id="btc-live-card" class="section-card btc-live-card" data-public>
                 <div class="section-head">
@@ -201,6 +205,7 @@
                         <label class="toggle-inline"><input type="checkbox" id="wallet-show-zero"> Mostrar também as moedas que eu não tenho</label>
                     </div>
                 </details>
+            </div>
             </div>
             <p id="app-versao" class="muted-sm" style="text-align:center;margin:18px 0 6px;" aria-label="Versão do app"></p>
         </section>

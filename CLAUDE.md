@@ -113,6 +113,8 @@ A interface se comporta como uma cédula do Real gravada em talho-doce. Uma font
 - **Roseta** (guilhoché gerado por matemática em `wallet/src/marca.js`): logo, fundo da "cédula" de saldo e ícones. Uma única animação de entrada (a roseta se "grava"); respeita `prefers-reduced-motion`.
 - **Tipografia**: serifa de cédula do sistema (`Iowan Old Style`/`Palatino`/`Georgia`) para títulos e valores, com números tabulares; texto em `system-ui` arredondado. Sem fontes remotas.
 - Saldo = componente `.cedula` (moldura dupla fina). Botões grandes, mobile-first, emoji como ícone, valores sempre em R$ pt-BR.
+- **Todos os aparelhos** (pedido do dono, 26/12/2026): carteira e Caixa Forte funcionam em celular, tablet e computador. O desenho nasce no celular; o de tela larga mora num bloco só, no fim de `wallet/estilo.css` (usa `body[data-tela]`, escrito por `tela()`) e de `caixa/styles.css`. Tablet: duas colunas onde ajuda; a partir de 960px o menu sobe para o topo. Tela nova: conferir de 320 a 1920px (`caixa/tests/telas.mjs`).
+- **Documentar com imagens** (pedido do dono, 26/12/2026): mudou uma tela, atualize a imagem dela em `docs/telas/` (computador, tablet e celular, só com dados inventados) e o README no mesmo PR.
 - Comprovantes: `wallet/comprovante.html?rede=&tx=` explica a transação em português; `linkExplorer(…, "tx")` aponta para ela, Polygonscan só como "versão técnica".
 
 ## 6. Comandos

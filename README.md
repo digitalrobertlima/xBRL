@@ -6,6 +6,23 @@
 
 **1 BRLS = R$ 1**, lastreado em stablecoins de Real (BRZ, BRLA, BRL1) ou em cripto supercolateralizada (ETH, POL). Sem congelamento, sem confisco, sem servidor. Com marketplace de trabalho: o pagamento fica travado em contrato até o serviço ser cumprido.
 
+## 📱 Telas
+
+Em cada imagem: computador, tablet e celular.
+
+**Carteira BRLS**
+
+![Início da carteira BRLS: saldo, primeiros passos e apps](docs/telas/brls-inicio.webp)
+![Vitrine: pratos à venda, com preço e bairro](docs/telas/brls-vitrine.webp)
+![Trabalhos: reputação, contratar alguém e contratações em andamento](docs/telas/brls-trabalhos.webp)
+![Reserva: situação do lastro e compra de BRLS](docs/telas/brls-reserva.webp)
+
+**Caixa Forte**
+
+![Início da Caixa Forte: saldo, preço do Bitcoin, metas e patrimônio](docs/telas/caixa-forte.webp)
+
+<sub>Telas de dezembro de 2026, com saldos, anúncios e preços inventados, numa rede de teste. Mudou uma tela, atualize a imagem no mesmo PR.</sub>
+
 ## 🔗 Todos os links
 
 Lista viva: toda página nova entra aqui no mesmo PR (regra no `CLAUDE.md`).

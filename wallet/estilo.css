@@ -348,6 +348,7 @@ fieldset.escolhas label.check { margin: 8px 0; align-items: center; }
 .palavras-grade { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 14px 0 8px; counter-reset: none; }
 @media (min-width: 560px) { .palavras-grade { grid-template-columns: repeat(3, 1fr); } }
 .palavra { display: flex; align-items: center; gap: 6px; padding: 0 8px; border-radius: var(--raio); border: 1px solid rgba(62, 125, 102, .55); background: var(--mata-funda); margin: 0; }
+.marca .palavra { display: grid; gap: 0; padding: 0; border: 0; border-radius: 0; background: none; } /* o nome no topo usa a mesma classe: sem a caixinha */
 .palavra span { min-width: 1.6em; text-align: right; font-family: var(--serifa); font-variant-numeric: tabular-nums; color: var(--mudo); }
 .palavra input { border: 0; background: transparent; margin: 0; padding: 12px 4px; min-width: 0; flex: 1; font-size: 17px; }
 .palavra input:focus { outline: none; }
@@ -415,3 +416,66 @@ textarea { resize: vertical; }
 .casa-convite { text-align: center; font-size: var(--t-1); margin: 12px 0 4px; }
 .link { background: none; border: 0; color: var(--ipe-claro); text-decoration: underline; cursor: pointer; padding: 0; font: inherit; }
 .selo-breve { font-family: var(--texto); font-size: 13px; color: var(--pequi); border: 1px solid var(--pequi); border-radius: 99px; padding: 1px 8px; vertical-align: middle; }
+
+/* ---------- tablet e computador (carteira) ----------
+   Só vale na carteira: `data-tela` é escrito pelo app.js. No celular nada muda.
+   720px: conteúdo mais largo, Início/Trabalhos/Reserva em duas colunas. 960px: o menu sobe para o topo. */
+#tela:focus-visible { outline: none; } /* o foco vai para a tela inteira a cada troca: a moldura só confundia */
+
+@media (min-width: 720px) {
+  body[data-tela] main { max-width: 640px; padding-inline: 24px; }
+  body[data-tela] .cab { padding-inline: max(24px, calc((100% - 1080px) / 2 + 24px)); }
+  body[data-tela] .abas { padding-inline: max(6px, calc((100% - 620px) / 2)); }
+  body[data-tela] #toast { max-width: 480px; }
+  body[data-tela] #faixa-viva { left: auto; right: 24px; width: 420px; }
+
+  body:is([data-tela="INICIO"], [data-tela="TRABALHOS"], [data-tela="RESERVA"], [data-tela="VITRINE"]) main { max-width: 1080px; }
+
+  body:is([data-tela="INICIO"], [data-tela="TRABALHOS"], [data-tela="RESERVA"]) main:has(> .col-a) {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto; column-gap: 28px; align-content: start; align-items: start;
+  }
+  body[data-tela] main:has(> .col-a) > :not(.col-a, .col-b, .col-c) { grid-column: 1 / -1; }
+  body[data-tela] main > .col-a, body[data-tela] main > .col-c { grid-column: 1; min-width: 0; }
+  body[data-tela] main > .col-b { grid-column: 2; min-width: 0; }
+  body[data-tela="INICIO"] main > .col-b { grid-row: span 2; }
+  body[data-tela="INICIO"] main > .col-c { grid-column: 1; }
+  .col-b > .casa-titulo:first-child { margin-top: 6px; }
+  body:is([data-tela="TRABALHOS"], [data-tela="RESERVA"]) .col-b > .seg:first-child { margin-top: 12px; }
+
+  /* vitrine e lojas: cartões lado a lado */
+  body[data-tela="VITRINE"] .cats { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); }
+  body[data-tela="VITRINE"] #vit-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0 14px; }
+  body[data-tela="VITRINE"] #vit-lista > :not(.item) { grid-column: 1 / -1; }
+  body[data-tela="VITRINE"] #vit-lista > .btn { max-width: 440px; }
+
+  /* boas-vindas: a marca de um lado, o que fazer do outro */
+  body[data-tela="BOAS_VINDAS"] main:has(> .abertura) { max-width: 1000px; display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; align-content: center; padding-block: 32px; }
+  body[data-tela="BOAS_VINDAS"] .abertura p { font-size: var(--t1); line-height: 1.45; }
+
+  /* o mapa abre em tela cheia, mas os botões não precisam atravessar o monitor */
+  .mapa-base .btn { max-width: 440px; margin-inline: auto; }
+}
+
+@media (min-width: 960px) {
+  body[data-tela] .cab { min-height: 68px; }
+  body[data-tela] main { padding-top: 32px; padding-bottom: 56px; }
+  body[data-tela]:has(#faixa-viva) #tela { padding-bottom: 112px; }
+  body[data-tela] #faixa-viva { bottom: 20px; }
+  body[data-tela] #toast { bottom: 28px; }
+  body[data-tela] .abas {
+    top: env(safe-area-inset-top); bottom: auto; left: 50%; right: auto; transform: translateX(-50%); z-index: 6;
+    height: 68px; padding: 0; gap: 4px; align-items: center; grid-template-columns: none; grid-auto-flow: column;
+    background: none; backdrop-filter: none; border: 0;
+  }
+  body[data-tela] .abas button { grid-auto-flow: column; align-items: center; gap: 7px; min-height: 44px; padding: 8px 13px; font-size: 15px; font-weight: 600; }
+  body[data-tela] .abas button span { font-size: 17px; }
+  body[data-tela="INICIO"] .grade { gap: 12px; }
+  body[data-tela="INICIO"] main:has(> .col-a) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); column-gap: 36px; }
+  body[data-tela="TRABALHOS"] main:has(> .col-a) { grid-template-columns: 360px minmax(0, 1fr); column-gap: 36px; }
+}
+
+@media (min-width: 720px) and (hover: hover) {
+  body[data-tela] :is(.atalho, .item, .cats button):hover { border-color: var(--gravura-viva); }
+  body[data-tela] .abas button:hover { color: var(--papel); }
+  body[data-tela] .btn.sec:not(.segurar):hover { background: rgba(111, 191, 160, .08); }
+}

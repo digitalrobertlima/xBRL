@@ -7,6 +7,10 @@
 Carteira de autocustódia no navegador, com várias contas, e piloto de liquidez Uniswap V3 (pool WPOL/USDT0 0,05% na Polygon) com faixa Sniper visível no gráfico.
 Site 100% estático, sem servidor: **https://digitalrobertlima.github.io/xBRL/caixa/**
 
+![Início da Caixa Forte no computador, no tablet e no celular](../docs/telas/caixa-forte.webp)
+
+<sub>Computador, tablet e celular. Dezembro de 2026, com saldos e preços inventados.</sub>
+
 ## Como o app foi desenhado
 
 O redesenho de novembro/2026 segue o que a pesquisa de usabilidade mostra:

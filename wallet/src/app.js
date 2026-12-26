@@ -119,6 +119,7 @@ window.addEventListener("popstate", () => {
 // ----------------------------------------------------------------------------
 function tela(html) {
   const m = $("#tela");
+  document.body.dataset.tela = S.tela || ""; // só para o desenho de cada tela em tablet e computador (estilo.css)
   m.innerHTML = html;
   m.focus({ preventScroll: true });
   ligarSegurar(m);
@@ -699,7 +700,7 @@ function trabalhosVivos(meus) {
 function resumoVivos(l) {
   const c = l.filter((x) => x.souCliente).length;
   const tr = l.length - c;
-  return [c ? `${c} contratação${c > 1 ? "ões" : ""}` : "", tr ? `${tr} trabalho${tr > 1 ? "s" : ""} seu${tr > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · ");
+  return [c ? `${c} ${c > 1 ? "contratações" : "contratação"}` : "", tr ? `${tr} trabalho${tr > 1 ? "s" : ""} seu${tr > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · ");
 }
 async function atualizarVivos() {
   if (!S.escrow || !S.endereco || !S.carteira) return;
@@ -936,11 +937,13 @@ TELAS.BOAS_VINDAS = () => tela(`
     <h1 class="titulo-grande">O real que é só seu</h1>
     <p>Cada BRLS vale R$ 1. Você guarda, paga, contrata e recebe por trabalho, sem banco no meio e sem ninguém poder congelar.</p>
   </div>
+  <div class="abertura-acoes">
   <button class="btn prim" data-acao="criar">Criar minha carteira</button>
   <button class="btn sec" data-acao="restaurar">Já tenho minhas palavras (12 ou 24)</button>
   <button class="btn sec" data-ir="VAGAS_PUBLICAS">👀 Ver vagas de trabalho abertas</button>
   ${temInjetada() ? `<button class="btn sec" data-acao="conectar-injetada">🔌 Usar a carteira deste navegador (MetaMask, Rabby)</button>` : ""}
-  <div class="aviso">Sem cadastro, sem servidor. Se você perder as suas palavras, ninguém (nem nós) consegue recuperar seu dinheiro.</div>`);
+  <div class="aviso">Sem cadastro, sem servidor. Se você perder as suas palavras, ninguém (nem nós) consegue recuperar seu dinheiro.</div>
+  </div>`);
 
 TELAS.VAGAS_PUBLICAS = async () => {
   if (!S.escrow) return tela(`<h1>Vagas abertas</h1><div class="aviso">Ainda não há trabalhos nesta rede.</div><button class="btn sec" data-ir="BOAS_VINDAS">Voltar</button>`);
@@ -1181,6 +1184,7 @@ TELAS.INICIO = async () => {
   tela(`
     ${S.imp ? "" : `<div class="aviso">O protocolo BRLS ainda não foi implantado na rede ${esc(S.rede.nome)}. Você já pode guardar e enviar POL e stablecoins.</div>`}
     ${S.imp?.beta ? `<div class="aviso">🧪 <b>Versão beta na rede real.</b> Limites baixos de propósito (reserva até R$ 1.000, cofre até R$ 500 por cripto). Contratos ainda não auditados: use só valores pequenos.</div>` : ""}
+    <div class="col-a">
     <section class="cedula" aria-label="Seu saldo">
       ${roseta({ tam: 230, tracos: 6, classe: "fundo desenhar", centro: "" })}
       <p class="cedula-topo"><span>Real Soberano</span><span class="serie">Nº ${esc(curto(S.endereco))}</span></p>
@@ -1188,6 +1192,8 @@ TELAS.INICIO = async () => {
       <p class="cedula-pe">Saldo em BRLS · 1 BRLS = R$ 1 · ninguém congela</p>
     </section>
     ${primeirosPassos(pol, saldoX)}
+    </div>
+    <div class="col-b">
     <h2 class="casa-titulo">Seu dinheiro</h2>
     <div class="grade">
       <button class="atalho" data-ir="ENVIAR"><span>📤</span>Pagar</button>
@@ -1200,6 +1206,8 @@ TELAS.INICIO = async () => {
     <h2 class="casa-titulo">Apps</h2>
     <div class="grade apps" id="casa-apps">${casaApps()}</div>
     <p class="mudo casa-convite">Qualquer pessoa pode criar um app para a rede BRLS. <button class="link" data-acao="app-criar">Saiba como</button></p>
+    </div>
+    <div class="col-c">
     <div class="cartao">
       <div class="linha"><b>⛽ Tanque de gás</b><span>${fmt(pol, 18, 3)} ${esc(S.rede.nativo.simbolo)} / ${TANQUE.alvoPol}</span></div>
       <div class="tanque" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${tanque.nivelPct}" style="--n:${tanque.nivelPct}%"><i></i></div>
@@ -1208,7 +1216,8 @@ TELAS.INICIO = async () => {
     <div class="cartao"><h2 style="margin-top:0">Outros saldos</h2>
       ${S.tokensInfo.map((t, i) => (t.principal ? "" : `<div class="linha"><span>${esc(t.simbolo)}</span><b>${fmt(saldos[i], t.decimais)}</b></div>`)).join("") || `<p class="mudo">Nenhum.</p>`}
     </div>
-    <button class="btn sec" data-acao="atualizar">↻ Atualizar</button>`);
+    <button class="btn sec" data-acao="atualizar">↻ Atualizar</button>
+    </div>`);
 };
 
 // ---------- Casa dos apps ----------
@@ -1335,6 +1344,7 @@ TELAS.RESERVA = async () => {
     ${antigas.map(({ i, v, saldo, conf }) => (conf.ok
       ? `<div class="aviso">🔁 Você tem <b>${fmt(saldo)}</b> da versão antiga "${esc(v.nome)}". Ela foi substituída. Um deslize troca tudo pelo BRLS atual (custa 0,2% e um pouco de POL). Reserva antiga: <code>${esc(curto(v.ReservaBRL))}</code>.${botaoSegurar("trocar pela versão nova", `antiga:${i}`)}</div>`
       : `<div class="aviso">⚠️ Você tem ${fmt(saldo)} na versão antiga "${esc(v.nome)}", mas o app <b>não vai mexer nela</b>: ${esc(conf.motivo)}. Não aprove nada nesse contrato por outro lugar.</div>`)).join("")}
+    <div class="col-a">
     <div class="cartao">
       <div class="linha"><span>Fase</span><b>${Number(fase) === 1 ? "1 · resgate livre" : "2 · resgate até 20%/dia"}</b></div>
       <div class="linha"><span>BRLS em circulação</span><b>${fmt(supply)}</b></div>
@@ -1348,6 +1358,8 @@ TELAS.RESERVA = async () => {
       <p class="mudo">Metade de toda taxa vai ao colchão, que cobre prejuízo se uma cripto despencar rápido demais.</p>
     </div>
     <button class="btn sec" data-ir="COFRE">🏦 Emitir BRLS com garantia em cripto</button>
+    </div>
+    <div class="col-b">
     <div class="seg" role="group" aria-label="Operação">
       <button data-acao="modo-emitir" aria-pressed="${modo === "emitir"}">Comprar BRLS</button>
       <button data-acao="modo-resgatar" aria-pressed="${modo === "resgatar"}">Resgatar em reais</button>
@@ -1359,7 +1371,8 @@ TELAS.RESERVA = async () => {
     <div id="res-cot" class="mudo"></div>
     ${S.chainId !== 137 && lastros[0] ? `<button class="btn sec" data-acao="torneira">🚰 Pegar 10.000 ${esc(lastros[0].simbolo)} de teste</button>` : ""}
     ${botaoSegurar(modo === "emitir" ? "comprar BRLS" : "resgatar", "reserva")}
-    <p class="mudo">Taxa fixa de 0,1%. Quem traz o lastro que já sobra (ou leva o que está faltando) paga até 0,40% a mais, e esse valor fica na reserva como lastro extra. Cada lastro tem um teto de emissão por dia, contra drenagem. Resgates nunca podem ser pausados.</p>`);
+    <p class="mudo">Taxa fixa de 0,1%. Quem traz o lastro que já sobra (ou leva o que está faltando) paga até 0,40% a mais, e esse valor fica na reserva como lastro extra. Cada lastro tem um teto de emissão por dia, contra drenagem. Resgates nunca podem ser pausados.</p>
+    </div>`);
   S.params.lastros = lastros;
   const cotar = async () => {
     const out = $("#res-cot");
@@ -1718,14 +1731,18 @@ TELAS.TRABALHOS = async () => {
   };
   tela(`
     <h1>Trabalhos</h1>
+    <div class="col-a">
     <div class="cartao"><div class="linha"><span>Sua reputação</span><span>${notaRep(rep)}</span></div>
       ${resumoReputacao(rep)}</div>
     <button class="btn prim" data-ir="TRABALHO_NOVO">+ Contratar alguém</button>
     <button class="btn sec" data-acao="oferecer-servico">🧰 Oferecer um serviço</button>
     ${S.imp?.Encaminhador ? `<button class="btn sec" data-acao="semgas-ler">📷 Ler pedido sem gás (de quem está sem POL)</button>` : ""}
+    </div>
+    <div class="col-b">
     <div class="seg" role="group"><button data-acao="aba-meus" aria-pressed="${aba === "meus"}">Meus (${meus.length})</button><button data-acao="aba-vagas" aria-pressed="${aba === "vagas"}">Vagas (${vagas.length})</button>${arbitragens.length ? `<button data-acao="aba-arbitragens" aria-pressed="${aba === "arbitragens"}">⚖️ Árbitro (${arbitragens.length})</button>` : ""}</div>
     ${lista.map(card).join("") || `<p class="mudo">${aba === "meus" && arquivados.length ? "Nenhum trabalho em andamento." : "Nada por aqui ainda."}</p>`}
-    ${aba === "meus" && arquivados.length ? `<details class="arquivados"><summary>📁 Arquivados (${arquivados.length}) <small class="mudo">cancelados e concluídos</small></summary>${arquivados.map(card).join("")}</details>` : ""}`);
+    ${aba === "meus" && arquivados.length ? `<details class="arquivados"><summary>📁 Arquivados (${arquivados.length}) <small class="mudo">cancelados e concluídos</small></summary>${arquivados.map(card).join("")}</details>` : ""}
+    </div>`);
 };
 
 // ---------- Ponto exato no mapa (mapa.js) ----------

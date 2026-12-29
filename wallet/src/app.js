@@ -9,6 +9,7 @@ import { REDE_PELA_PONTE } from "./rede-ponte.js"; // primeiro: no app Android, 
 import "./rede-educada.js"; // segundo: limite educado por servidor (depois da ponte do APK)
 import { carregarVersoesAntigas, conferirNaRede, minimoAoEmitir } from "./versoes-antigas.js";
 import { ABIS, COFRE, CREATOR_TREASURY, ESCROW, REDE_PADRAO, REDES, SEGURANCA, TANQUE, VERSAO, carregarImplantacao, linkExplorer } from "./config.js";
+import { RESUMO_IA } from "./resumo-ia.js";
 import * as K from "./keystore.js";
 import * as G from "./gas-tank.js";
 import { EscrowClient, REGRAS_NIVEL, codigoGuardado, codigoTemFormatoValido, gerarCodigoEntrega, guardarCodigo, hashChegada, hashCodigo, hashDevolucao, idConversa, normalizarCodigo } from "./escrow-client.js";
@@ -942,6 +943,7 @@ TELAS.BOAS_VINDAS = () => tela(`
   <button class="btn sec" data-acao="restaurar">Já tenho minhas palavras (12 ou 24)</button>
   <button class="btn sec" data-ir="VAGAS_PUBLICAS">👀 Ver vagas de trabalho abertas</button>
   ${temInjetada() ? `<button class="btn sec" data-acao="conectar-injetada">🔌 Usar a carteira deste navegador (MetaMask, Rabby)</button>` : ""}
+  <button class="btn sec" data-acao="ia">💬 Perguntar a uma IA como funciona</button>
   <div class="aviso">Sem cadastro, sem servidor. Se você perder as suas palavras, ninguém (nem nós) consegue recuperar seu dinheiro.</div>
   </div>`);
 
@@ -3660,6 +3662,7 @@ TELAS.AJUSTES = async () => {
     <button class="btn sec" data-acao="frase-nova">🆕 Começar com palavras novas</button>
     <button class="btn sec" data-acao="trocar-pin">🔢 Trocar PIN</button>
     <button class="btn sec" data-acao="bloquear">🔒 Bloquear agora</button>`}
+    <button class="btn sec" data-acao="ia">💬 Perguntar a uma IA</button>
     <div class="cartao">
       <h2 style="margin-top:0">Sobre</h2>
       <div class="linha"><span>Versão</span><b>${esc(VERSAO)}</b></div>
@@ -4008,6 +4011,22 @@ async function acao(nome, el) {
       return render();
     case "bloquear":
       return bloquear();
+    case "ia":
+      return modal(`<h2>💬 Perguntar a uma IA</h2>
+        <p>Copie este texto, cole na IA que você usa e escreva a sua dúvida no fim.</p>
+        <textarea id="ia-texto" class="ia-texto" readonly rows="9" aria-label="Texto para a IA">${esc(RESUMO_IA)}</textarea>
+        <p class="mudo">Ele só explica o app. Não leva nada da sua carteira. <b>Nunca mande as suas palavras para uma IA.</b></p>
+        <button class="btn prim" data-acao="ia-copiar">Copiar texto</button>
+        <p id="ia-aviso" role="status"></p>
+        <button class="btn sec" data-acao="fechar-modal">Fechar</button>`);
+    case "ia-copiar": {
+      let certo = true;
+      try { await navigator.clipboard.writeText(RESUMO_IA); } catch { certo = false; }
+      if (!certo) { const t = $("#ia-texto"); t?.focus(); t?.select(); }
+      const aviso = $("#ia-aviso");
+      if (aviso) aviso.textContent = certo ? "Copiado. Agora abra a sua IA e cole." : "Não deu para copiar sozinho. O texto já está marcado: segure nele e toque em Copiar.";
+      return;
+    }
     case "copiar-end":
       await navigator.clipboard.writeText(S.endereco);
       return toast("Endereço copiado");

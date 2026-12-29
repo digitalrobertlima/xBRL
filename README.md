@@ -16,10 +16,12 @@ Em cada imagem: computador, tablet e celular.
 ![Vitrine: pratos à venda, com preço e bairro](docs/telas/brls-vitrine.webp)
 ![Trabalhos: reputação, contratar alguém e contratações em andamento](docs/telas/brls-trabalhos.webp)
 ![Reserva: situação do lastro e compra de BRLS](docs/telas/brls-reserva.webp)
+![Perguntar a uma IA: texto que explica o app, com o botão de copiar](docs/telas/brls-ia.webp)
 
 **Caixa Forte**
 
 ![Início da Caixa Forte: saldo, preço do Bitcoin, metas e patrimônio](docs/telas/caixa-forte.webp)
+![Perguntar a uma IA na Caixa Forte: o mesmo botão, com o texto dela](docs/telas/caixa-forte-ia.webp)
 
 <sub>Telas de dezembro de 2026, com saldos, anúncios e preços inventados, numa rede de teste. Mudou uma tela, atualize a imagem no mesmo PR.</sub>
 

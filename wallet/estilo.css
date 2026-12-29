@@ -189,6 +189,8 @@ input.grande { font-family: var(--serifa); font-size: var(--t3); font-weight: 70
 .modal { position: fixed; inset: 0; z-index: 20; background: rgba(6, 23, 16, .86); display: grid; place-items: center; padding: 22px; }
 .modal[hidden] { display: none; }
 .modal .cartao { max-width: 440px; width: 100%; text-align: center; max-height: 92dvh; overflow-y: auto; box-shadow: var(--sombra); }
+.ia-texto { font-size: 15px; line-height: 1.5; text-align: left; resize: none; }
+#ia-aviso:empty { display: none; }
 .giro { width: 44px; height: 44px; border-radius: 50%; border: 3px solid rgba(242, 184, 7, .2); border-top-color: var(--ipe); animation: giro 1s linear infinite; margin: 8px auto; }
 @keyframes giro { to { transform: rotate(360deg); } }
 .toast { position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30; background: var(--folha-clara); border: 1px solid var(--gravura-viva); padding: 12px 16px; border-radius: 12px; box-shadow: var(--sombra); max-width: 92vw; font-size: 15px; }

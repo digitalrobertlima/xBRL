@@ -1971,6 +1971,9 @@ li.done .step-text strong { text-decoration: line-through; text-decoration-color
 .ob-menu, .ob-explain { display: flex; flex-direction: column; gap: 4px; }
 .ob-menu h2, .ob-explain h2 { font-family: var(--font-display); font-size: 1.3rem; margin-bottom: 8px; }
 .ob-explain h3 { font-size: 1rem; margin-top: 12px; }
+.ia-texto { width: 100%; margin: 10px 0; padding: 12px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--bg-surface-2); color: inherit; font: inherit; font-size: 0.95rem; line-height: 1.5; resize: none; }
+#ia-aviso { margin: 10px 0; }
+#ia-aviso:empty { display: none; }
 .ob-menu button, .ob-menu a.menu-link {
     display: flex; text-decoration: none; align-items: center; gap: 14px; min-height: 56px; padding: 0 10px; border: none; border-radius: 14px;
     background: transparent; color: var(--text-primary); font-size: 1rem; font-family: var(--font-sans); text-align: left; cursor: pointer;

@@ -20,6 +20,7 @@ const CORE_ASSETS = [
   './wallet-views.js',
   './slide-confirm.js',
   './apps.js',
+  './resumo-ia.js',
   './onboarding.js',
   './pinpad.js',
   './seed-grid.js',

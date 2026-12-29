@@ -50,6 +50,9 @@ jobs:
       - name: Gás sem depender do posto de gás da Polygon
         run: node wallet/tests/gas-sem-posto.test.mjs
 
+      - name: Texto para IA (limite, sem dados da carteira)
+        run: node wallet/tests/resumo-ia.test.mjs
+
       - name: Pesquisa de rua (caminhos, sem servidor, link do WhatsApp)
         run: node tests/pesquisa.test.mjs
       - name: Página de baixar

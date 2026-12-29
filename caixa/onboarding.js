@@ -245,6 +245,29 @@
         el?.querySelector('#ob-close')?.addEventListener('click', close);
     }
 
+    // Texto fixo que explica o app, para colar em qualquer IA. Nada da carteira entra nele (resumo-ia.js).
+    function openIA() {
+        const el = sheet(`<div class="ob-explain">
+            <h2>Perguntar a uma IA</h2>
+            <p>Copie este texto, cole na IA que você usa e escreva a sua dúvida no fim.</p>
+            <textarea id="ia-texto" class="ia-texto" readonly rows="9" aria-label="Texto para a IA"></textarea>
+            <p class="muted-sm">Ele só explica o app. Não leva nada da sua carteira. <strong>Nunca mande as suas palavras para uma IA.</strong></p>
+            <button type="button" class="btn-primary" data-autofocus id="ia-copiar">Copiar texto</button>
+            <p id="ia-aviso" role="status"></p>
+            <button type="button" class="btn-soft full" id="ia-fechar">Fechar</button>
+        </div>`);
+        if (!el) return;
+        const t = el.querySelector('#ia-texto');
+        t.value = global.RDESK_RESUMO_IA;
+        el.querySelector('#ia-fechar').onclick = close;
+        el.querySelector('#ia-copiar').onclick = async () => {
+            let certo = true;
+            try { await navigator.clipboard.writeText(global.RDESK_RESUMO_IA); } catch (e) { certo = false; }
+            if (!certo) { t.focus(); t.select(); }
+            el.querySelector('#ia-aviso').textContent = certo ? 'Copiado. Agora abra a sua IA e cole.' : 'Não deu para copiar sozinho. O texto já está marcado: segure nele e toque em Copiar.';
+        };
+    }
+
     function openMenu() {
         const hidden = global.RdeskPrivacy?.isHidden();
         const install = document.getElementById('btn-install-pwa');
@@ -259,6 +282,7 @@
                 <button type="button" data-m="privacy"><span>👁</span>${hidden ? 'Mostrar saldos' : 'Esconder saldos'}</button>
                 <button type="button" data-m="learn"><span>🎓</span>Aprender com a Duda</button>
                 <button type="button" data-m="tutorial"><span>👋</span>Rever as boas-vindas</button>
+                <button type="button" data-m="ia"><span>💬</span>Perguntar a uma IA</button>
                 <button type="button" data-m="security"><span>🛡️</span>Como sua carteira é protegida</button>
                 <button type="button" data-m="feel"><span>🔔</span>Sons, vibração e avisos</button>
                 <button type="button" data-m="market"><span>📈</span>Mercado em reais</button>
@@ -276,6 +300,7 @@
                 const m = b.getAttribute('data-m');
                 close();
                 if (m === 'wallets') W()?.openModal(W().getAccounts().length ? 'list' : 'add');
+                else if (m === 'ia') openIA();
                 else if (m === 'addtoken') document.getElementById('btn-add-token')?.click();
                 else if (m === 'pix') W()?.openView('pix');
                 else if (m === 'ref') global.RdeskHistory?.openRefPicker();
